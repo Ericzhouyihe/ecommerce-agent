@@ -10,3 +10,9 @@ wheels/
 .venv
 .env
 customer-service-frontend/node_modules/
+
+# idea
+.openidea
+.idea
+.vscode
+.claude

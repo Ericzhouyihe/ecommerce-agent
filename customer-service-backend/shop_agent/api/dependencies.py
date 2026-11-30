@@ -26,9 +26,7 @@ async def get_db():
         yield session
 
 
-async def get_repository(
-    db: AsyncSession = Depends(get_db),
-) -> DialogueStateRepository:
+async def get_repository(db: AsyncSession = Depends(get_db)) -> DialogueStateRepository:
     return DialogueStateRepository(db)
 
 
