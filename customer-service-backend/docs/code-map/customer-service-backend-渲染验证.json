@@ -1,0 +1,67 @@
+{
+  "success": true,
+  "input": "D:\\project\\AgentProjects\\ecommerce-agent\\customer-service-backend\\docs\\customer-service-backend.html",
+  "tabs": [
+    "over",
+    "seq",
+    "flow"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1670
+  },
+  "checks": [
+    "mermaid-real-render",
+    "welcome-dismissed",
+    "panels-populated",
+    "tab-switching",
+    "three-panel-linkage",
+    "scroll-follow-redraw",
+    "doc-filter",
+    "tree-search",
+    "tour-walk",
+    "offline-and-no-errors",
+    "svg-export"
+  ],
+  "files": [
+    "customer-service-backend-联动预览.png",
+    "customer-service-backend-over.svg",
+    "customer-service-backend-seq.svg",
+    "customer-service-backend-flow.svg",
+    "customer-service-backend-全景.png"
+  ],
+  "svgSizes": [
+    {
+      "tab": "over",
+      "w": 1034,
+      "h": 1410
+    },
+    {
+      "tab": "seq",
+      "w": 0,
+      "h": 0
+    },
+    {
+      "tab": "flow",
+      "w": 0,
+      "h": 0
+    }
+  ],
+  "counts": {
+    "tree": 120,
+    "docs": 35,
+    "rail": 9
+  },
+  "linkage": {
+    "node": true,
+    "wires": 2,
+    "doc": true
+  },
+  "scrollFollow": {
+    "docs": true,
+    "tree": true
+  },
+  "tourStops": 9,
+  "externalRequests": [],
+  "runtimeErrors": []
+}

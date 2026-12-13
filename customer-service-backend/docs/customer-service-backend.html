@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xfg-2-1 开发串联全景图 · 对比基线 xfg-1-3</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --border: #e4e7ec;
+    --border-2: #d3d8e0;
+    --text: #1f2430;
+    --text-2: #5c6370;
+    --text-3: #99a1ad;
+    --accent: #3574f0;
+    --accent-deep: #2456c4;
+    --accent-soft: #e9f0fe;
+    --green: #1a9e5c;
+    --green-deep: #0b7a44;
+    --green-soft: #e6f6ec;
+    --amber: #c07a0a;
+    --amber-soft: #fdf3e0;
+    --gray: #8a93a3;
+    --gray-soft: #f1f3f6;
+    --red: #d64550;
+    --purple: #7a5af8;
+    --orange: #f0842c;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.05);
+    --shadow-md: 0 2px 10px rgba(16,24,40,.08);
+    --tree-w: 336px;
+    --doc-w: 448px;
+    --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text);
+    font-size: 13px; overflow: hidden; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d0d5dd; border-radius: 8px;
+    border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: #b9c0ca; border: 2px solid transparent;
+    background-clip: content-box; }
+
+  /* ══════════ 顶栏 ══════════ */
+  header {
+    height: 54px; display: flex; align-items: center; gap: 13px; padding: 0 18px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm); z-index: 60; position: relative;
+  }
+  .logo {
+    width: 32px; height: 32px; border-radius: 8px; flex: none;
+    background: linear-gradient(135deg, #3574f0 0%, #6d9bf7 100%);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;
+    box-shadow: 0 2px 6px rgba(53,116,240,.35);
+  }
+  .title-block h1 { font-size: 15px; font-weight: 700; letter-spacing: .2px; line-height: 1.2; }
+  .title-block p { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .title-block p b { color: var(--green-deep); font-weight: 600; }
+  .title-block p i { font-style: normal; color: #c2c8d1; margin: 0 4px; }
+  .stats { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .stat { display: flex; align-items: baseline; gap: 5px; padding: 4px 11px; white-space: nowrap;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 7px; }
+  .stat .num { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--green-deep); }
+  .stat .num.amber { color: var(--amber); }
+  .stat .lbl { font-size: 10.5px; color: var(--text-3); }
+  .hbtn {
+    font-size: 12px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text-2);
+    transition: all .15s; white-space: nowrap; font-family: var(--sans);
+  }
+  .hbtn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .hbtn.primary { background: var(--accent); border-color: var(--accent); color: #fff;
+    font-weight: 600; box-shadow: 0 2px 6px rgba(53,116,240,.3); }
+  .hbtn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .hbtn .key { opacity: .55; font-size: 10px; margin-left: 3px; }
+
+  /* ══════════ 三栏舞台 ══════════ */
+  .stage {
+    position: relative; display: grid;
+    grid-template-columns: var(--tree-w) minmax(0, 1fr) var(--doc-w);
+    height: calc(100% - 54px);
+  }
+  #linkLayer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 50; overflow: visible;
+  }
+  #linkLayer path.lk { fill: none; stroke: url(#lkgrad); stroke-width: 2.2;
+    stroke-linecap: round; stroke-dasharray: 6 6; animation: dashmove 1.1s linear infinite;
+    filter: drop-shadow(0 1px 2px rgba(53,116,240,.25)); }
+  #linkLayer circle.src-dot { fill: var(--accent); stroke: #fff; stroke-width: 1.6; }
+  @keyframes dashmove { to { stroke-dashoffset: -12; } }
+
+  /* ══════════ 左侧：IDEA 风格工程树 ══════════ */
+  #treePanel { background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden; }
+  .tree-head { flex: none; padding: 10px 12px 9px; border-bottom: 1px solid var(--border);
+    background: var(--panel); }
+  .tree-title { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700;
+    color: var(--text-2); letter-spacing: .8px; text-transform: uppercase; }
+  .tree-title .proj { font-family: var(--mono); font-size: 10px; letter-spacing: 0;
+    text-transform: none; color: var(--text-3); font-weight: 400;
+    background: var(--gray-soft); border-radius: 5px; padding: 2px 7px; }
+  .tree-search { display: flex; align-items: center; gap: 6px; margin-top: 8px;
+    border: 1px solid var(--border); border-radius: 7px; padding: 4.5px 9px;
+    background: var(--bg); transition: all .15s; }
+  .tree-search:focus-within { border-color: var(--accent); background: #fff;
+    box-shadow: 0 0 0 3px rgba(53,116,240,.12); }
+  .tree-search svg { flex: none; color: var(--text-3); }
+  .tree-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+    font-size: 12px; color: var(--text); font-family: var(--sans); }
+  .tree-search input::placeholder { color: #b3bac4; }
+  .tree-search .cnt { flex: none; font-family: var(--mono); font-size: 9.5px; color: var(--text-3); }
+  .tree-tools { display: flex; gap: 5px; margin-top: 8px; }
+  .ttool { flex: 1; text-align: center; font-size: 10.5px; padding: 4px 0; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text-2);
+    cursor: pointer; transition: all .12s; white-space: nowrap; }
+  .ttool:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .ttool:active { transform: scale(.97); }
+
+  #tree { flex: 1; overflow: auto; padding: 6px 6px 20px; }
+  .tnode {
+    display: flex; align-items: center; gap: 5px; height: 25px; padding: 0 7px;
+    border-radius: 5px; cursor: pointer; user-select: none; color: var(--text);
+    line-height: 1; position: relative; font-size: 12px; transition: background .1s;
+  }
+  .tnode:hover { background: #eef3fa; }
+  .tnode.active { background: #d6e5fb; box-shadow: inset 0 0 0 1px #9dbdf2; }
+  .tnode.active .name { font-weight: 600; color: #17407e; }
+  .chev { flex: none; width: 14px; height: 14px; color: #a2a9b3;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .18s ease, color .12s; border-radius: 3px; }
+  .chev:hover { background: #dce8fa; color: var(--accent); }
+  .chev.hidden { visibility: hidden; pointer-events: none; }
+  .tbranch.closed > .tnode .chev { transform: rotate(-90deg); }
+  .tbranch { position: relative; }
+  .tbranch.fhide { display: none; }
+  .tkids-wrap { position: relative; margin-left: 12px; padding-left: 7px;
+    display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
+  .tkids-wrap::before { content: ''; position: absolute; left: 3px; top: 0; bottom: 4px;
+    width: 1px; background: linear-gradient(180deg, #dce1e9 60%, #f0f2f5); }
+  .tbranch.closed > .tkids-wrap { grid-template-rows: 0fr; }
+  .tkids-inner { overflow: hidden; min-height: 0; }
+  .kico { flex: none; width: 15px; height: 15px; display: inline-flex;
+    align-items: center; justify-content: center;
+    filter: drop-shadow(0 .5px .5px rgba(20,30,50,.12)); }
+  .tnode .name { flex: 1 1 auto; min-width: 0; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .tnode .name.mono { font-family: var(--mono); font-size: 10.5px; letter-spacing: -.1px; }
+  .tnode .name.m-new { color: var(--green-deep); }
+  .tnode .name.mod-name { color: var(--amber); }
+  .tnode.dim .name, .tnode.dim .name.mono { color: #a5acb6; }
+  .tnode .name mark { background: #ffe58a; color: inherit; border-radius: 2px; padding: 0 1px; }
+  .tnode .kids-n { flex: none; font-family: var(--mono); font-size: 8.5px; color: #a8afba;
+    background: var(--gray-soft); border-radius: 8px; padding: 1.5px 6px; display: none; }
+  .tbranch.closed > .tnode .kids-n { display: inline-block; }
+  .badge { flex: none; font-size: 9px; font-weight: 600; padding: 1.5px 5.5px;
+    border-radius: 4px; line-height: 1.25; letter-spacing: .5px;
+    border: 1px solid transparent; }
+  .badge.new { color: var(--green-deep); border-color: #b7e3c9; background: #f0faf4; }
+  .badge.mod { color: var(--amber); border-color: #eed7ae; background: #fdf8ec; }
+  .badge.old { color: #97a0ab; border-color: #d9dde3; background: #f7f8fa; }
+  .tree-foot { flex: none; display: flex; align-items: center; gap: 12px;
+    padding: 7px 14px; border-top: 1px solid var(--border); background: var(--bg);
+    font-size: 10.5px; color: var(--text-2); }
+  .tree-foot b { font-family: var(--mono); font-weight: 700; }
+  .tree-foot .fn { display: inline-flex; align-items: center; gap: 5px; }
+  .tree-foot .fdot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  /* ══════════ 中间：图区 ══════════ */
+  #center { display: flex; flex-direction: column; overflow: hidden; background: #fafbfd; }
+  .tabs { display: flex; align-items: center; gap: 2px; padding: 0 14px; flex: none;
+    background: var(--panel); border-bottom: 1px solid var(--border); }
+  .tab { padding: 10px 15px 8px; cursor: pointer; font-size: 12.5px; color: var(--text-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s; }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .zctl { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .zbtn { font-size: 11px; padding: 3.5px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text-2); cursor: pointer; transition: all .12s;
+    white-space: nowrap; font-family: var(--mono); }
+  .zbtn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .zsep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; }
+  .zval { min-width: 40px; text-align: right; font-family: var(--mono); font-size: 10.5px;
+    color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  /* 主线导航条 */
+  .rail { display: flex; align-items: center; gap: 10px; padding: 7px 14px; flex: none;
+    background: var(--panel); border-bottom: 1px solid var(--border); }
+  .rail-cap { flex: none; font-size: 10.5px; font-weight: 700; color: var(--accent);
+    letter-spacing: .5px; white-space: nowrap; }
+  .rail-steps { display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: 1;
+    padding: 2px 0; scrollbar-width: none; }
+  .rail-steps::-webkit-scrollbar { display: none; }
+  .rstep { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 4px;
+    border-radius: 999px; border: 1px solid var(--border); background: #fff;
+    font-size: 11px; color: var(--text-2); cursor: pointer; white-space: nowrap;
+    transition: all .15s; flex: none; }
+  .rstep:hover { border-color: var(--accent); color: var(--accent); }
+  .rstep .rs-n { width: 16px; height: 16px; border-radius: 50%; flex: none;
+    background: var(--gray-soft); color: var(--text-2); font-size: 9.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-family: var(--mono);
+    transition: all .15s; }
+  .rstep.cur { border-color: var(--accent); background: var(--accent-soft);
+    color: var(--accent-deep); font-weight: 600;
+    box-shadow: 0 1px 4px rgba(53,116,240,.18); }
+  .rstep.cur .rs-n { background: var(--accent); color: #fff; }
+  .rstep.done .rs-n { background: #d3e3fb; color: var(--accent); }
+  .rail-hint { flex: none; font-size: 10px; color: var(--text-3); white-space: nowrap; }
+
+  /* 图例 */
+  .legend { display: flex; align-items: center; gap: 14px; padding: 6px 20px; flex: none;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow-x: auto; }
+  .legend i { font-style: normal; display: inline-flex; align-items: center; gap: 5px; }
+  .legend .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: none; }
+  .legend .lg-esc { margin-left: auto; color: #b6bdc7; }
+
+  .diagram-wrap { flex: 1; overflow: auto; padding: 22px 24px 44px; display: none;
+    background-image: radial-gradient(var(--border-2) 1px, transparent 1px);
+    background-size: 22px 22px; cursor: grab; }
+  .diagram-wrap.on { display: block; }
+  .diagram-wrap.panning { cursor: grabbing; user-select: none; }
+  .diagram-wrap.panning * { cursor: grabbing !important; }
+  .diagram-wrap details.src { cursor: auto; }
+  .diagram-wrap details.src pre { cursor: text; }
+  .mermaid-box { background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 26px; min-width: fit-content;
+    box-shadow: var(--shadow-md); position: relative; }
+  .mermaid-box svg { display: block; height: auto; }
+  details.src { margin-top: 14px; max-width: 900px; }
+  details.src summary { cursor: pointer; font-size: 11.5px; color: var(--text-3); }
+  details.src summary:hover { color: var(--text-2); }
+  details.src pre {
+    margin-top: 8px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; font-family: var(--mono); font-size: 11px;
+    line-height: 1.6; overflow: auto; color: #3c434d; box-shadow: var(--shadow-sm);
+  }
+  .box-err { padding: 40px; color: var(--red); }
+
+  /* 联动高亮：主目标（实心橙）与次目标（虚线呼吸） */
+  .mermaid-box g.hl > rect, .mermaid-box g.hl > polygon, .mermaid-box g.hl > circle, .mermaid-box g.hl > ellipse {
+    fill: #fff0e6 !important; stroke: var(--orange) !important; stroke-width: 2.6px !important; }
+  .mermaid-box text.hl-text, .mermaid-box g.hl text { fill: #d1490b !important; font-weight: 700 !important; }
+  .mermaid-box g.hl foreignObject div, .mermaid-box g.hl foreignObject span { color: #d1490b !important; font-weight: 700 !important; }
+  .mermaid-box g.hl.actor > rect.basic.label-container {
+    fill: #ffdfc8 !important; stroke: var(--orange) !important; stroke-width: 3px !important; }
+  .mermaid-box g.hl2 > rect, .mermaid-box g.hl2 > polygon, .mermaid-box g.hl2 > circle, .mermaid-box g.hl2 > ellipse,
+  .mermaid-box g.hl2.actor > rect.basic.label-container {
+    stroke: #f0a56c !important; stroke-width: 2px !important;
+    stroke-dasharray: 5 4 !important;
+    animation: hlpulse 1.6s ease-in-out infinite; }
+  @keyframes hlpulse { 0%,100% { filter: drop-shadow(0 0 0 rgba(240,132,44,0)); }
+    50% { filter: drop-shadow(0 0 4px rgba(240,132,44,.55)); } }
+
+  .load-msg { text-align: center; color: var(--text-3); padding: 70px 0; font-size: 12.5px; }
+  .spin { width: 22px; height: 22px; margin: 0 auto 12px; border-radius: 50%;
+    border: 2.5px solid var(--border-2); border-top-color: var(--accent);
+    animation: rot .8s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+
+  /* ══════════ 右侧：变更说明 ══════════ */
+  #docPanel { background: var(--bg); border-left: 1px solid var(--border); overflow: hidden;
+    display: flex; flex-direction: column; }
+  .doc-head { flex: none; padding: 10px 16px 9px; border-bottom: 1px solid var(--border);
+    background: var(--panel); }
+  .doc-head .cap { font-size: 10px; font-weight: 700; color: var(--text-3);
+    letter-spacing: 1.2px; text-transform: uppercase; }
+  .doc-chips { display: flex; gap: 5px; margin-top: 8px; }
+  .dchip { font-size: 10.5px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text-2);
+    transition: all .12s; white-space: nowrap; }
+  .dchip:hover { border-color: var(--accent); color: var(--accent); }
+  .dchip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  #docs { flex: 1; overflow: auto; padding: 12px 14px 30px; }
+  .doc { border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px 12px;
+    margin-bottom: 11px; background: var(--panel); box-shadow: var(--shadow-sm);
+    position: relative; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .doc::before { content: ''; position: absolute; left: -1px; top: 12px; bottom: 12px;
+    width: 3px; border-radius: 3px; background: var(--dc, var(--border-2)); }
+  .doc:hover { box-shadow: var(--shadow-md); border-color: var(--border-2); }
+  .doc.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(53,116,240,.16), var(--shadow-md);
+    scroll-margin-top: 8px; }
+  .doc h3 { font-size: 13px; font-weight: 650; margin-bottom: 4px; display: flex;
+    align-items: center; gap: 8px; line-height: 1.35; }
+  .doc .file { font-family: var(--mono); font-size: 10px; color: var(--accent-deep);
+    background: var(--accent-soft); border-radius: 6px; padding: 3px 8px;
+    margin-bottom: 9px; word-break: break-all; line-height: 1.5; }
+  .doc ul { padding-left: 17px; color: #3c434d; line-height: 1.72; font-size: 12.2px; }
+  .doc ul li { margin-bottom: 4px; }
+  .doc ul li::marker { color: var(--dc, var(--text-3)); }
+  .doc ul li b { color: var(--text); }
+  .doc code { font-family: var(--mono); font-size: 11px; background: var(--gray-soft);
+    border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; color: #953800; }
+  .doc h3 .pin { margin-left: auto; flex: none; font-size: 9.5px; font-weight: 500;
+    color: #b6bdc7; letter-spacing: .3px; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+  .doc:hover h3 .pin { opacity: 1; }
+
+  /* ══════════ 导览卡片 ══════════ */
+  .tour {
+    position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 16px);
+    width: min(560px, calc(100vw - 48px)); z-index: 90;
+    background: #fff; border: 1px solid var(--border-2); border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(16,24,40,.18), 0 2px 8px rgba(16,24,40,.08);
+    padding: 14px 18px 12px; opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+  }
+  .tour.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .tour .t-top { display: flex; align-items: center; gap: 8px; }
+  .tour .t-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--accent);
+    text-transform: uppercase; }
+  .tour .t-num { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--text-3); }
+  .tour .t-close { flex: none; width: 22px; height: 22px; border-radius: 6px; display: flex;
+    align-items: center; justify-content: center; color: var(--text-3); cursor: pointer;
+    font-size: 13px; line-height: 1; }
+  .tour .t-close:hover { background: var(--gray-soft); color: var(--text); }
+  .tour h4 { font-size: 14px; font-weight: 700; margin: 6px 0 4px; }
+  .tour p { font-size: 12.2px; color: var(--text-2); line-height: 1.65; }
+  .tour .t-dots { display: flex; gap: 5px; margin: 10px 0 2px; }
+  .tour .t-dots i { width: 100%; height: 3px; border-radius: 2px; background: #e7eaf0; cursor: pointer;
+    transition: background .2s; flex: 1; }
+  .tour .t-dots i.done { background: #b9d3f2; }
+  .tour .t-dots i.cur { background: var(--accent); }
+  .tour .t-ctrl { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .tour .t-btn { font-size: 12px; padding: 6px 16px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text-2); transition: all .12s;
+    font-family: var(--sans); }
+  .tour .t-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .tour .t-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 2px 6px rgba(53,116,240,.3); }
+  .tour .t-btn.primary:hover { background: var(--accent-deep); color: #fff; }
+  .tour .t-hintline { font-size: 10.5px; color: var(--text-3); margin-left: auto; }
+
+  /* ══════════ 欢迎浮层 ══════════ */
+  .welcome-mask { position: fixed; inset: 0; z-index: 100; background: rgba(20,26,36,.42);
+    backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center;
+    transition: opacity .3s; }
+  .welcome-mask.hide { opacity: 0; pointer-events: none; }
+  .welcome { width: min(480px, calc(100vw - 40px)); background: #fff; border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(16,24,40,.3); padding: 0 28px 22px; text-align: left;
+    border: 1px solid var(--border); overflow: hidden; }
+  .welcome .w-hero { margin: 0 -28px; padding: 22px 28px 18px;
+    background: linear-gradient(135deg, #eaf1fe 0%, #f4f8ff 55%, #e6f6ec 100%);
+    border-bottom: 1px solid var(--border); }
+  .welcome .w-logo { width: 44px; height: 44px; border-radius: 11px;
+    background: linear-gradient(135deg, #3574f0, #6d9bf7); display: flex; align-items: center;
+    justify-content: center; font-size: 22px; color: #fff; box-shadow: 0 4px 14px rgba(53,116,240,.4);
+    margin-bottom: 12px; }
+  .welcome h2 { font-size: 18px; font-weight: 750; }
+  .welcome .w-sub { font-size: 12px; color: var(--text-2); margin-top: 4px; line-height: 1.6; }
+  .welcome .w-sub b { color: var(--green-deep); }
+  .welcome ul { list-style: none; display: grid; gap: 8px; margin: 16px 0 18px; }
+  .welcome ul li { display: flex; gap: 9px; font-size: 12.2px; color: var(--text-2); line-height: 1.55; }
+  .welcome ul li .wi { flex: none; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-soft);
+    color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .welcome .w-btns { display: flex; gap: 10px; }
+  .welcome .w-btn { flex: 1; text-align: center; font-size: 13px; padding: 9px 0; border-radius: 9px;
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--text-2);
+    transition: all .12s; }
+  .welcome .w-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .welcome .w-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff;
+    font-weight: 600; box-shadow: 0 3px 10px rgba(53,116,240,.35); }
+  .welcome .w-btn.primary:hover { background: var(--accent-deep); }
+
+  /* 导览模式时联动高亮更强 */
+  body.touring .tnode.active { background: #c8dffa; box-shadow: inset 0 0 0 1.5px #86b0ec; }
+  body.touring .rstep.cur { transform: scale(1.04); }
+</style>
+</head>
+<body>
+<!-- MAP-META：元信息不再手改 HTML——统一放在数据区 MAP_META 里，启动时自动注入 -->
+<header>
+  <div class="logo">🗺</div>
+  <div class="title-block">
+    <h1>xfg-2-1 开发串联全景图</h1>
+    <p>基线 <b>xfg-1-3</b><i>→</i>本节 <b>xfg-2-1</b> · LLM 端口-适配器链路</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="num">20</span><span class="lbl">新增文件</span></div>
+    <div class="stat"><span class="num amber">4</span><span class="lbl">调整文件</span></div>
+    <div class="stat"><span class="num">+3278</span><span class="lbl">/ -1 行</span></div>
+  </div>
+  <button class="hbtn primary" id="tourBtn">📖 跟流程走一遍</button>
+  <button class="hbtn" id="clearBtn">清除联动 <span class="key">Esc</span></button>
+</header>
+
+<div class="stage" id="stage">
+  <aside id="treePanel">
+    <div class="tree-head">
+      <div class="tree-title">Project <span class="proj">cn.xiaofuge.deepseek.harness</span></div>
+      <div class="tree-search">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6 L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="treeSearch" placeholder="搜索类 / 方法…" spellcheck="false">
+        <span class="cnt" id="searchCount"></span>
+      </div>
+      <div class="tree-tools">
+        <div class="ttool" id="btnExpandAll">⊞ 展开全部</div>
+        <div class="ttool" id="btnCollapseAll">⊟ 折叠全部</div>
+        <div class="ttool" id="btnCollapseMethods">⌄ 折叠到类</div>
+      </div>
+    </div>
+    <div id="tree"></div>
+    <div class="tree-foot" id="treeFoot"></div>
+  </aside>
+
+  <main id="center">
+    <div class="tabs">
+      <div class="tab on" data-tab="over">🗺 全景图</div>
+      <div class="tab" data-tab="seq">⏱ 时序图</div>
+      <div class="tab" data-tab="flow">🔀 流程图</div>
+      <div class="zctl">
+        <button class="zbtn" data-z="fit" title="缩放到适配面板宽度">⤢ 适配</button>
+        <button class="zbtn" data-z="100" title="恢复 100% 原始尺寸">100%</button>
+        <div class="zsep"></div>
+        <button class="zbtn" data-z="in" title="放大">＋</button>
+        <button class="zbtn" data-z="out" title="缩小">－</button>
+        <span class="zval" id="zoomVal" title="当前缩放比例（滚轮可连续缩放）">100%</span>
+      </div>
+    </div>
+    <div class="rail">
+      <span class="rail-cap">🧭 跟着流程走</span>
+      <div class="rail-steps" id="railSteps"></div>
+      <span class="rail-hint">← → 切站 · Esc 清除</span>
+    </div>
+    <div class="legend">
+      <i><span class="dot" style="background:#e6f6ec;border:1.5px solid #17a45f"></span>🆕 新增</i>
+      <i><span class="dot" style="background:#f1f3f6;border:1.5px dashed #9aa3af"></span>1-3 复用</i>
+      <i><span class="dot" style="background:#eaf1fe;border:1.5px solid #3574f0"></span>外部网关</i>
+      <i><span class="dot" style="background:#fff4e0;border:1.5px solid #e6a23c"></span>异常 / 兜底</i>
+      <i><span class="dot" style="background:#fff0e6;border:1.5px solid #f0842c"></span>联动目标</i>
+      <span class="lg-esc">按住拖拽平移 · 滚轮缩放（Shift+滚轮 滚动） · 点击任意一处三方联动</span>
+    </div>
+    <div class="diagram-wrap on" id="wrap-over">
+      <div class="mermaid-box" id="box-over">
+        <div class="load-msg"><div class="spin"></div>正在渲染全景图…</div>
+      </div>
+      <details class="src"><summary>查看全景图 Mermaid 源码</summary><pre id="src-over"></pre></details>
+    </div>
+    <div class="diagram-wrap" id="wrap-seq">
+      <div class="mermaid-box" id="box-seq">
+        <div class="load-msg"><div class="spin"></div>正在渲染时序图…</div>
+      </div>
+      <details class="src"><summary>查看时序图 Mermaid 源码</summary><pre id="src-seq"></pre></details>
+    </div>
+    <div class="diagram-wrap" id="wrap-flow">
+      <div class="mermaid-box" id="box-flow">
+        <div class="load-msg"><div class="spin"></div>正在渲染流程图…</div>
+      </div>
+      <details class="src"><summary>查看流程图 Mermaid 源码</summary><pre id="src-flow"></pre></details>
+    </div>
+  </main>
+
+  <aside id="docPanel">
+    <div class="doc-head">
+      <div class="cap">变更说明 · vs xfg-1-3</div>
+      <div class="doc-chips" id="docChips">
+        <span class="dchip on" data-f="all">全部</span>
+        <span class="dchip" data-f="新增">新增</span>
+        <span class="dchip" data-f="调整">调整</span>
+        <span class="dchip" data-f="测试">测试</span>
+        <span class="dchip" data-f="复用">复用</span>
+      </div>
+    </div>
+    <div id="docs"></div>
+  </aside>
+
+  <svg id="linkLayer">
+    <defs>
+      <linearGradient id="lkgrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#6d9bf7"/>
+        <stop offset="1" stop-color="#3574f0"/>
+      </linearGradient>
+      <marker id="lkarrow" viewBox="0 0 10 10" refX="8.5" refY="5"
+        markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 Z" fill="#3574f0"/>
+      </marker>
+    </defs>
+  </svg>
+</div>
+
+<!-- 导览卡片 -->
+<div class="tour" id="tour">
+  <div class="t-top">
+    <span class="t-eyebrow">开发导览</span>
+    <span class="t-num" id="tourNum"></span>
+    <span class="t-close" id="tourClose" title="退出导览">✕</span>
+  </div>
+  <h4 id="tourTitle"></h4>
+  <p id="tourText"></p>
+  <div class="t-dots" id="tourDots"></div>
+  <div class="t-ctrl">
+    <button class="t-btn" id="tourPrev">← 上一站</button>
+    <button class="t-btn primary" id="tourNext">下一站 →</button>
+    <span class="t-hintline" id="tourHint"></span>
+  </div>
+</div>
+
+<!-- 欢迎浮层 -->
+<div class="welcome-mask" id="welcomeMask">
+  <div class="welcome">
+    <div class="w-hero">
+      <div class="w-logo">🗺</div>
+      <h2>xfg-2-1 开发串联全景图</h2>
+      <div class="w-sub">基线 <b>xfg-1-3</b> → 本节 <b>xfg-2-1</b> · LLM 端口-适配器链路 · 新增 20 文件 / +3278 行</div>
+    </div>
+    <ul>
+      <li><span class="wi">🧭</span>点上方<b>「跟着流程走」</b>导航条，8 站从装配走到组装，每站自动定位联动</li>
+      <li><span class="wi">🔍</span>左侧工程树支持<b>搜索过滤</b>，像 IDEA 一样展开 / 折叠 / 双击</li>
+      <li><span class="wi">🔗</span>自由探索：树 / 图 / 右侧说明卡<b>三方点击联动</b>，连线直达</li>
+    </ul>
+    <div class="w-btns">
+      <div class="w-btn primary" id="wStart">🧭 开始导览</div>
+      <div class="w-btn" id="wFree">自由浏览</div>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/mermaid.min.js"></script>
+<script type="module">
+/* mermaid 已本地打包（vendor/mermaid.min.js，UMD 全局变量），无需 CDN */
+const mermaid = window.mermaid;
+
+/* 页签清单：由 DOM 自动发现，裁剪/新增图页只需增删 .tab 与对应 wrap，引擎零改动 */
+const TABS = [...document.querySelectorAll('.tab')].map(t => t.dataset.tab);
+
+/* ════════ MAP-DATA-START ════════ */
+/* 由 scripts/build-map.mjs 从 map-data.json 生成于 2026-12-13；数据规范见 references/data-spec.md */
+
+/* MAP_META：全部元信息。slug 派生 localStorage 欢迎层 key，每张图必须唯一 */
+const MAP_META = {"title":"电商客服 后端全景图","h1":"电商客服后端 · 代码全景图","subtitle":"\u003cb>master\u003c/b> · 65ea383 \u003ci> / \u003c/i> 2026-12-13 \u003ci> / \u003c/i> 工作区源码","stats":[{"num":"3","lbl":"对话轨道"},{"num":"6","lbl":"业务流程"},{"num":"7","lbl":"系统流程"},{"num":"5","lbl":"注册动作"}],"project":"customer-service-backend","docCap":"模块说明与源码位置","slug":"customer-service-backend","welcomeSub":"用两轮\u003cb>物流查询\u003c/b>，读懂 FastAPI 接口、对话引擎和任务流程。\u003cstyle>/* Architecture labels for the four built-in filters. */\n.badge, .dchip:not([data-f=\"all\"]), .legend i:nth-child(-n+4) { font-size: 0; letter-spacing: 0; }\n.badge::after { font-size: 10px; }\n.dchip::after, .legend i::after { font-size: 11px; }\n.badge.new::after, [data-f=\"新增\"]::after { content: '领域'; }\n.badge.mod::after, [data-f=\"调整\"]::after { content: '入口'; }\n.badge.old::after, [data-f=\"复用\"]::after { content: '适配'; }\n.doc[data-b=\"测试\"] .badge::after, [data-f=\"测试\"]::after,\n.tnode[data-item*='\"doc\":\"frontend\"'] .badge::after, .tnode[data-item*='\"doc\":\"db\"'] .badge::after { content: '外部'; }\n.doc[data-b=\"测试\"] .badge, .tnode[data-item*='\"doc\":\"frontend\"'] .badge, .tnode[data-item*='\"doc\":\"db\"'] .badge {\n  color: var(--accent-deep); border-color: #b9cdec; background: var(--accent-soft);\n}\n.badge.old { color: #586578; }\n.legend i:nth-child(1)::after { content: '核心处理'; }\n.legend i:nth-child(2)::after { content: '状态与支持'; }\n.legend i:nth-child(3)::after { content: '外部服务'; }\n.legend i:nth-child(4)::after { content: '等待与兜底'; }\n.tree-foot .fn { display: none; }\n.tree-foot::before { content: '按目录浏览 · 点击定位源码'; }\n.tnode.dim .name, .tnode.dim .name.mono { color: #536175; }\n.tnode .name.mod-name { color: #875807; }\n.doc-head .cap, .legend, .stat .lbl, .title-block p, .tree-title .proj { color: #566476; }\n.legend .lg-esc, .rail-hint, .doc h3 .pin, .doc-head .cap { color: #637287; }\n.doc code, .doc .file { overflow-wrap: anywhere; word-break: normal; }\n.doc .file { font-size: 11px; }\n.doc ul { font-size: 13px; }\n.doc .pin { display: none; }\n.mermaid-box svg { margin-inline: auto; }\n.mermaid-box { padding: 14px; }\n.diagram-wrap { padding: 16px 18px 34px; }\n.rail-steps { scrollbar-width: thin; }\n.rail-steps::-webkit-scrollbar { display: block; height: 5px; }\n.tkids-wrap { margin-left: 9px; padding-left: 5px; }\n.tnode .name.mono { font-size: 12px; }\n.mermaid-box svg .hl, .mermaid-box svg .hl tspan { font-weight: 700; fill: #b64912 !important; }\n@media (min-width: 941px) {\n  body.touring #center { padding-bottom: 202px; }\n  .tour { left: calc((100vw - var(--doc-w) + var(--tree-w))/2); bottom: 10px; width: min(560px, calc(100vw - var(--tree-w) - var(--doc-w) - 16px)); }\n}\n@media (max-width: 1650px) {\n  :root { --tree-w: 22vw; --doc-w: 26vw; }\n  .rail-hint, .legend .lg-esc { display: none; }\n  .rail { gap: 6px; padding-inline: 8px; }\n  .rstep { padding-inline: 3px 6px; gap: 3px; }\n  .doc h3 { gap: 5px; }\n  #docs { padding-inline: 9px; }\n  .doc { padding-inline: 12px; }\n  .doc-chips { flex-wrap: wrap; }\n  .tab { padding-inline: 10px; }\n}\n@media (max-width: 1220px) {\n  .rail-cap, .tree-foot span, .zval { display: none; }\n  .tab { padding-inline: 6px; white-space: nowrap; }\n  .zbtn { padding-inline: 6px; }\n  .doc-head { padding-inline: 8px; }\n  .dchip { padding-inline: 6px; }\n  header .stat:nth-child(n+3) { display: none; }\n  .tree-title { flex-wrap: wrap; }\n  .tnode { gap: 2px; }\n  .tkids-wrap { margin-left: 5px; padding-left: 3px; }\n  .legend { gap: 9px; padding-inline: 8px; }\n  .diagram-wrap { padding-inline: 6px; }\n}\n@media (max-width: 940px) {\n  header .stats, header #clearBtn, .tree-foot, .legend, .tabs .zsep, .tabs .zval, .tabs [data-z=\"100\"] { display: none; }\n  #tourBtn { margin-left: auto; }\n  .stage { grid-template-columns: 36% minmax(0,1fr); grid-template-rows: minmax(0, 62%) minmax(0, 38%); }\n  #docPanel { grid-column: 1/-1; border-top: 1px solid var(--border); }\n  .doc-head { display: flex; align-items: center; gap: 10px; padding-block: 5px; }\n  .doc-chips { margin-top: 0; }\n  .tabs { overflow-x: auto; padding-inline: 4px; }\n  .tree-tools { flex-wrap: wrap; }\n  .ttool { min-width: 54px; }\n  .tour { bottom: 5px; }\n}\n@media (max-width: 640px) {\n  header { padding-inline: 8px; gap: 5px; }\n  .logo, .tree-title, .doc-head .cap, .tree-tools, .tree-head .tree-title, .title-block i:last-of-type, .tnode .badge { display: none; }\n  header .hbtn { padding-inline: 5px; font-size: 11px; }\n  .title-block h1 { font-size: 13px; }\n  .title-block p { font-size: 10px; }\n  .stage { grid-template-columns: 42% minmax(0,1fr); grid-template-rows: 51% 49%; }\n  #center { grid-column: 1/-1; grid-row: 1; }\n  #treePanel { grid-row: 2; grid-column: 1; }\n  #docPanel { grid-row: 2; grid-column: 2; }\n  .tree-head { padding: 5px; }\n  .tree-search { margin: 0; }\n  .doc { padding: 7px; }\n  .doc ul { font-size: 12px; padding-left: 12px; }\n  .doc .file, .doc code { font-size: 10px; }\n  .doc h3 { font-size: 12px; }\n  .tnode .name, .tnode .name.mono { font-size: 11px; }\n  .kico, .tour .t-hintline, .doc-chips { display: none; }\n  .tnode .name { overflow: visible; }\n  .tnode { min-width: max-content; }\n  .tkids-inner { overflow-x: auto; }\n}\n\u003c/style>","welcomeItems":[{"icon":"🧭","html":"\u003cspan>\u003cb>跟着 9 站导览\u003c/b>，从「帮我查物流」走到发送订单卡片、查询商城和保存回复。\u003c/span>"},{"icon":"🔍","html":"\u003cspan>在工程树搜索 \u003cb>FlowExecutor\u003c/b>，或用中文搜索「物流」定位业务配置。\u003c/span>"},{"icon":"🔗","html":"\u003cspan>点击\u003cb>工程树、图中节点或说明卡\u003c/b>，查看对应代码位置和调用关系。\u003c/span>"}]};
+
+/* ══════════════ Mermaid 图源 ══════════════ */
+const OVER_SRC = `
+flowchart LR
+  %%{init: {"htmlLabels":false,"flowchart": {"htmlLabels": false, "nodeSpacing":24, "rankSpacing": 24, "padding":10, "subGraphTitleMargin":{"top":5,"bottom":9}}}}%%
+  subgraph Boot["服务启动与流程装配 · main.py / flow_config"]
+    direction LR
+    Env["Settings<br/>读取环境配置"]:::oldc --> Main["main.py<br/>Uvicorn · 18082"]:::newc
+    Main --> Life["FastAPI lifespan<br/>初始化共享资源"]:::newc
+    Life --> Build["build_dialogue_engine<br/>装配处理器"]:::newc
+    Files["user_flows.yml"]:::oldc --> Loader["FlowLoader<br/>合并两份 YAML"]:::oldc
+    System["system_flows.yml"]:::oldc --> Loader
+    Loader --> Build
+  end
+  subgraph Help["知识问答与闲聊 · domain / knowledge + chitchat"]
+    direction LR
+    KH["KnowledgeHandler<br/>匹配知识意图"]:::newc --> Provider["知识源<br/>商城 API、FAQ、RAG"]:::oldc
+    Provider --> KR["KnowledgeResponder<br/>合并知识片段"]:::newc
+    KR --> Model["语言模型<br/>OpenAI 兼容接口"]:::extc
+    Prompts["Jinja2 提示词<br/>HistoryBuilder"]:::oldc -.-> CR["ChitchatResponder<br/>生成闲聊回复"]:::newc
+    Prompts -.-> KR
+    Small["ChitchatHandler<br/>读取本轮与历史"]:::newc --> CR
+    CR --> Model
+  end
+  subgraph Work["业务任务 · domain / task"]
+    direction LR
+    Task["TaskHandler<br/>处理命令列表"]:::newc --> Cmd["CommandProcessor<br/>更新任务与槽位"]:::newc
+    Cmd --> Exec["FlowExecutor<br/>按步骤推进"]:::newc
+    Exec --> Actions["ActionRunner<br/>按动作名分发"]:::newc
+    Actions --> Biz["商城 API · 18081<br/>订单状态 · 物流 · 商品标题"]:::extc
+    Exec --> Wait["action_listen<br/>本轮停止推进"]:::warnc
+    Actions --> Reply["ActionResponse<br/>渲染回复"]:::oldc
+  end
+  subgraph Decide["消息分流 · domain / dialogue + plan"]
+    direction LR
+    Gate["DialogueEngine<br/>按消息类型分流"]:::newc
+    Gate -->|文本| Plan["TurnPlanner<br/>模型生成 TurnPlan"]:::newc
+    Plan --> Check["TurnPlanValidator<br/>校验唯一轨道"]:::newc
+    Gate -->|卡片| Focus["FocusedObject<br/>匹配待填槽位"]:::oldc
+    Check -->|通过| Tracks["按计划选择处理器<br/>任务、知识或闲聊"]:::newc
+    Check -->|拒绝| Ask["ClarifyResponder<br/>追问用户意图"]:::warnc
+    Focus -->|未命中| Ask
+    Focus -->|命中| Slot["SetSlotsCommand<br/>填槽后走任务轨道"]:::newc
+  end
+  subgraph Request["消息入口与状态读写 · api / application"]
+    direction LR
+    Browser["客服前端 · 5173<br/>文字或卡片"]:::extc --> Chat["POST /api/chat<br/>ChatRequest"]:::newc
+    Browser --> History["GET /api/chat/history<br/>两条固定示例"]:::warnc
+    Chat --> Service["DialogueService<br/>读状态、处理、保存"]:::newc
+    Deps["依赖注入<br/>每次请求一个实例"]:::oldc -.-> Service
+    Service --> Engine["DialogueEngine<br/>处理一轮对话"]:::newc
+    Engine --> State["DialogueState<br/>会话与任务"]:::oldc
+    Service <--> Repo["状态仓储<br/>读取与保存快照"]:::oldc
+    Repo <--> DB[("MySQL<br/>dialogue_states")]:::extc
+  end
+classDef newc fill:#e6f6ec,stroke:#17a45f,stroke-width:2px,color:#0b5c3a
+classDef oldc fill:#f1f3f6,stroke:#9aa3af,stroke-width:1.2px,stroke-dasharray:5 3
+classDef extc fill:#eaf1fe,stroke:#3574f0
+classDef warnc fill:#fff4e0,stroke:#e6a23c
+classDef errc fill:#fdecec,stroke:#e5484d`;
+const SEQ_SRC = `
+sequenceDiagram
+  %%{init: {"sequence":{"width":105,"actorMargin":12,"messageMargin":18,"noteMargin":10,"boxMargin":10,"diagramMarginX":10}}}%%
+  autonumber
+  participant UI as 客服前端
+  participant API as 聊天路由
+  participant S as 应用服务
+  participant R as 状态仓储
+  participant E as 对话引擎
+  participant T as 任务处理器
+  participant M as 商城 API
+  Note over UI,M: 第一轮 · 用户 u1001 询问物流，当前无订单焦点
+  UI->>API: 帮我查物流
+  API->>S: UserMessage
+  S->>R: load_state
+  R-->>S: DialogueState
+  S->>E: process_message
+  E->>E: 规划与校验
+  E->>T: start_flow<br/>logistics_tracking
+  T->>T: 确认启动并追问
+  T-->>E: 两条 BotMessage
+  E-->>S: 提交本轮 · ProcessResult
+  S->>R: 保存追问进度
+  Note over S,T: action_listen 结束本轮，业务任务停在 ask_order_number
+  S-->>API: 本轮结果
+  API-->>UI: 确认和追问
+  Note over UI,M: 第二轮 · 同一 sender_id 发送订单卡片，跳过文本规划
+  UI->>API: order 卡片<br/>A20260408002
+  API->>S: 对象消息
+  S->>R: 读取上轮快照
+  R-->>S: 恢复待填槽位
+  S->>E: process_message
+  E->>E: 匹配订单号
+  E->>T: SetSlotsCommand
+  T->>T: 继续业务流程
+  T->>M: 查询订单物流
+  alt 成功
+    M-->>T: 京东物流<br/>JD000123456789
+    T->>T: 写入三项物流信息
+  else 查询失败
+    T->>T: 写入失败提示
+  end
+  T-->>E: 渲染物流回复
+  E-->>S: commit_pending_turn
+  S->>R: save_state
+  S-->>API: ProcessResult
+  API-->>UI: ChatResponse`;
+const FLOW_SRC = `
+flowchart TB
+  %%{init: {"htmlLabels":false,"flowchart": {"htmlLabels": false, "nodeSpacing":38, "rankSpacing": 24, "padding":10}}}%%
+  Start["POST /api/chat · 查物流<br/>DialogueService 读取状态"]:::newc --> Begin["DialogueEngine · begin_turn<br/>准备会话并记录输入"]:::newc
+  Begin -->|文本| Plan["TurnPlanner.predict<br/>根据历史与任务生成计划"]:::newc
+  Begin -->|卡片| Obj["更新 FocusedObject<br/>_object_slot_command"]:::oldc
+  Plan --> Test{"TurnPlanValidator<br/>计划有效？"}:::newc
+  Test -->|物流任务| Task["TaskHandler.handle<br/>CommandProcessor.run"]:::newc
+  Test -->|否| Clar["ClarifyResponder<br/>根据原因澄清"]:::warnc
+  Obj -->|匹配待填槽| Set["SetSlotsCommand<br/>order → order_number"]:::newc
+  Obj -->|未匹配| Clar
+  Set --> Task
+  Clar -->|焦点为空| Fail["访问空对象的 to_dict<br/>AttributeError"]:::errc
+  Task --> Run["FlowExecutor.run_task<br/>系统任务优先"]:::newc
+  Run --> Collect{"ask_order_number<br/>能取到订单号？"}:::newc
+  Collect -->|没有| Ask["system_collect_information<br/>请告诉我你的订单号。"]:::warnc
+  Ask --> Wait["action_listen<br/>业务步骤保留在 collect"]:::warnc
+  Collect -->|已有| Call["ActionRunner.run<br/>执行物流查询动作"]:::newc
+  Call --> Shop["商城 API<br/>GET /orders/{id}/logistics"]:::extc
+  Shop -->|有数据| Good["LookupLogisticsAction<br/>写入承运商、运单号和进度"]:::oldc
+  Shop -->|失败| Bad["写入未知值和<br/>物流查询失败提示"]:::warnc
+  Good --> Answer["ActionResponse<br/>渲染物流回复，结束任务"]:::newc
+  Bad --> Answer
+  Save["commit_pending_turn<br/>save_state · 保存完整快照"]:::newc
+  Clar -->|澄清成功| Save
+  Wait --> Save
+  Answer --> Save
+  Save --> Finish["ChatResponse<br/>返回本轮消息列表"]:::newc
+classDef newc fill:#e6f6ec,stroke:#17a45f,stroke-width:2px,color:#0b5c3a
+classDef oldc fill:#f1f3f6,stroke:#9aa3af,stroke-width:1.2px,stroke-dasharray:5 3
+classDef extc fill:#eaf1fe,stroke:#3574f0
+classDef warnc fill:#fff4e0,stroke:#e6a23c
+classDef errc fill:#fdecec,stroke:#e5484d`;
+
+/* TREE：左侧工程树 */
+const TREE = [{"t":"module","n":"shop_agent","children":[{"t":"pkg","n":"api","children":[{"t":"pkg","n":"v1","children":[{"t":"iface","n":"chat_router.py","doc":"entry","kw":["POST /api/chat","聊天路由"],"b":"mod","children":[{"t":"method","n":"chat() · 接收消息","doc":"entry","kw":["POST /api/chat"]},{"t":"method","n":"history() · 演示记录","doc":"entry","kw":["GET /api/chat/history"]},{"t":"method","n":"_build_user_message()","doc":"dto","kw":["UserMessage","ChatRequest"]},{"t":"method","n":"_build_chat_response()","doc":"dto","kw":["ChatResponse"]}]},{"t":"iface","n":"schemas.py","doc":"dto","kw":["ChatRequest"],"b":"mod","children":[{"t":"class","n":"ChatRequest","doc":"dto","kw":["ChatRequest"],"b":"mod"},{"t":"class","n":"ChatResponse","doc":"dto","kw":["ChatResponse"],"b":"mod"}]}]},{"t":"iface","n":"dependencies.py","doc":"deps","kw":["每次请求一个实例"],"b":"mod","children":[{"t":"method","n":"get_dialogue_service()","doc":"deps","kw":["每次请求一个实例"]},{"t":"method","n":"get_db() · 请求会话","doc":"deps","kw":["每次请求一个实例"]}]}]},{"t":"pkg","n":"application","children":[{"t":"class","n":"DialogueService","doc":"service","kw":["DialogueService","应用服务"],"b":"mod","children":[{"t":"method","n":"process_message() · 读写","doc":"service","kw":["DialogueService","process_message"]}]},{"t":"iface","n":"builder.py","doc":"build","kw":["build_dialogue_engine"],"b":"mod","children":[{"t":"method","n":"build_dialogue_engine()","doc":"build","kw":["build_dialogue_engine"]}]}]},{"t":"pkg","n":"domain / dialogue","children":[{"t":"class","n":"DialogueEngine","doc":"engine","kw":["DialogueEngine","对话引擎"],"b":"new","children":[{"t":"method","n":"_prepare_session()","doc":"state","kw":["准备会话","会话与任务"]},{"t":"method","n":"_handle_text_message()","doc":"engine","kw":["按消息类型分流"]},{"t":"method","n":"_handle_object_message()","doc":"object","kw":["FocusedObject","_object_slot_command"]},{"t":"method","n":"_object_slot_command()","doc":"object","kw":["_object_slot_command","SetSlotsCommand"]}]},{"t":"class","n":"DialogueState","doc":"state","kw":["DialogueState"],"b":"new","children":[{"t":"method","n":"current_task() · 系统优先","doc":"state","kw":["系统任务优先","会话与任务"]},{"t":"method","n":"commit_pending_turn()","doc":"state","kw":["commit_pending_turn"]}]},{"t":"class","n":"FocusedObject","doc":"object","kw":["FocusedObject"],"b":"new"},{"t":"iface","n":"messages.py","doc":"dto","kw":["UserMessage","ProcessResult","ChatRequest"],"b":"mod"}]},{"t":"pkg","n":"domain / plan","children":[{"t":"class","n":"TurnPlanner","doc":"plan","kw":["TurnPlanner","规划与校验"],"b":"new","children":[{"t":"method","n":"predict() · 生成计划","doc":"plan","kw":["TurnPlanner.predict","生成 TurnPlan"]}]},{"t":"class","n":"TurnPlan","doc":"plan","kw":["生成 TurnPlan"],"b":"new"},{"t":"class","n":"TurnPlanValidator","doc":"validate","kw":["TurnPlanValidator","按计划选择处理器"],"b":"new"}]},{"t":"pkg","n":"domain / task","children":[{"t":"class","n":"TaskHandler","doc":"task","kw":["TaskHandler","任务处理器"],"b":"new"},{"t":"iface","n":"contexts.py","doc":"collect","kw":["ask_order_number"],"b":"new"},{"t":"pkg","n":"command","children":[{"t":"class","n":"CommandProcessor","doc":"commands","kw":["CommandProcessor"],"b":"new","children":[{"t":"method","n":"start_flow · 新建任务","doc":"commands","kw":["start_flow"]},{"t":"method","n":"set_slots · 填槽","doc":"commands","kw":["SetSlotsCommand"]},{"t":"method","n":"resume_flow · 恢复","doc":"commands","kw":["更新任务与槽位"]},{"t":"method","n":"cancel_flow · 取消","doc":"commands","kw":["更新任务与槽位"]}]},{"t":"class","n":"SetSlotsCommand","doc":"object","kw":["SetSlotsCommand"],"b":"new"}]},{"t":"pkg","n":"flow","children":[{"t":"class","n":"FlowLoader","doc":"loader","kw":["FlowLoader"],"b":"old","children":[{"t":"method","n":"load_many() · 合并流程","doc":"loader","kw":["合并两份 YAML"]}]},{"t":"class","n":"FlowExecutor","doc":"executor","kw":["FlowExecutor"],"b":"new","children":[{"t":"method","n":"run_task() · 推进任务","doc":"executor","kw":["FlowExecutor.run_task","按步骤推进"]},{"t":"method","n":"advance_until_action()","doc":"executor","kw":["按步骤推进","action_listen"]},{"t":"method","n":"_run_collect_step()","doc":"collect","kw":["ask_order_number","业务步骤保留"]}]},{"t":"class","n":"CollectSlotStep","doc":"collect","kw":["ask_order_number"],"b":"new"},{"t":"iface","n":"models.py · FlowsList","doc":"loader","kw":["FlowLoader"],"b":"old"},{"t":"iface","n":"links.py · 步骤跳转","doc":"loader","kw":["按步骤推进"],"b":"old"}]},{"t":"pkg","n":"action","children":[{"t":"iface","n":"builder.py · 动作发现","doc":"actions","kw":["按动作名分发"],"b":"new"},{"t":"class","n":"ActionRegistry","doc":"actions","kw":["按动作名分发"],"b":"new"},{"t":"class","n":"ActionRunner","doc":"actions","kw":["ActionRunner"],"b":"new"},{"t":"pkg","n":"builtin","children":[{"t":"class","n":"ActionResponse","doc":"response","kw":["ActionResponse"],"b":"new"},{"t":"class","n":"ActionListen","doc":"response","kw":["action_listen"],"b":"new"}]},{"t":"pkg","n":"custom","children":[{"t":"class","n":"LookupLogisticsAction","doc":"logistics","kw":["LookupLogisticsAction","写入承运商","物流查询失败提示"],"b":"new"},{"t":"iface","n":"shared.py · 商城访问","doc":"http","kw":["商城 API · 18081","GET /orders/"],"b":"old"},{"t":"class","n":"LookupOrderStatusAction","doc":"orders","kw":["订单状态"],"b":"new"},{"t":"class","n":"RecommendSimilarProductsAction","doc":"similar","kw":["商品标题"],"b":"new"}]}]}]},{"t":"pkg","n":"domain / knowledge","children":[{"t":"class","n":"KnowledgeHandler","doc":"knowledge","kw":["KnowledgeHandler"],"b":"new"},{"t":"iface","n":"intents.py · 7 种意图","doc":"knowledge","kw":["匹配知识意图"],"b":"new"},{"t":"class","n":"KnowledgeProviderRegistry","doc":"providers","kw":["知识源"],"b":"new"},{"t":"iface","n":"providers.py","doc":"providers","kw":["知识源"],"b":"new","children":[{"t":"class","n":"ProductAPIProvider","doc":"providers","kw":["知识源"],"b":"new"},{"t":"class","n":"OrderAPIProvider","doc":"providers","kw":["知识源"],"b":"new"},{"t":"class","n":"FAQProvider","doc":"providers","kw":["FAQ"],"b":"new"},{"t":"class","n":"RAGProvider","doc":"providers","kw":["RAG"],"b":"new"}]},{"t":"class","n":"KnowledgeResponder","doc":"answer","kw":["KnowledgeResponder"],"b":"new"}]},{"t":"pkg","n":"domain / chitchat","children":[{"t":"class","n":"ChitchatHandler","doc":"chitchat","kw":["ChitchatHandler"],"b":"new"},{"t":"class","n":"ChitchatResponder","doc":"chitchat","kw":["ChitchatResponder"],"b":"new"}]},{"t":"pkg","n":"domain / clarify","children":[{"t":"class","n":"ClarifyResponder","doc":"clarify","kw":["ClarifyResponder","AttributeError"],"b":"new"}]},{"t":"pkg","n":"prompts","children":[{"t":"class","n":"HistoryBuilder","doc":"prompts","kw":["HistoryBuilder"],"b":"old"},{"t":"iface","n":"loader.py · load_prompt","doc":"prompts","kw":["Jinja2 提示词"],"b":"old"},{"t":"pkg","n":"jinja2","children":[{"t":"iface","n":"turn_plan.jinja2","doc":"plan","kw":["TurnPlanner"],"b":"new"},{"t":"iface","n":"knowledge_respond.jinja2","doc":"answer","kw":["KnowledgeResponder"],"b":"new"},{"t":"iface","n":"chitchat_respond.jinja2","doc":"chitchat","kw":["ChitchatResponder"],"b":"new"},{"t":"iface","n":"clarify_respond.jinja2","doc":"clarify","kw":["ClarifyResponder"],"b":"new"}]}]},{"t":"pkg","n":"infrastructure","children":[{"t":"pkg","n":"repositories","children":[{"t":"class","n":"DialogueStateRepository","doc":"repo","kw":["状态仓储"],"b":"old","children":[{"t":"method","n":"load_state() · 读取状态","doc":"repo","kw":["load_state","读取状态"]},{"t":"method","n":"save_state() · 保存快照","doc":"repo","kw":["save_state","读取与保存快照"]}]}]},{"t":"pkg","n":"db","children":[{"t":"iface","n":"database.py · 异步会话","doc":"db","kw":["MySQL"],"b":"old"},{"t":"class","n":"DialogueStateRecord","doc":"db","kw":["dialogue_states"],"b":"old"}]},{"t":"iface","n":"http_client.py","doc":"http","kw":["商城 API · 18081","GET /orders/"],"b":"old"},{"t":"iface","n":"llm.py · init_chat_model","doc":"llm","kw":["语言模型"],"b":"old"}]},{"t":"pkg","n":"conf","children":[{"t":"class","n":"Settings","doc":"config","kw":["Settings"],"b":"old"}]},{"t":"iface","n":"app.py · lifespan","doc":"build","kw":["FastAPI lifespan"],"b":"mod"}]},{"t":"module","n":"flow_config","children":[{"t":"iface","n":"user_flows.yml","doc":"userflows","kw":["user_flows.yml","logistics_tracking"],"b":"old","children":[{"t":"method","n":"order_status_query · 订单状态","doc":"orders","kw":["订单状态"]},{"t":"method","n":"logistics_tracking · 物流","doc":"logistics","kw":["logistics_tracking","LookupLogisticsAction"]},{"t":"method","n":"refund_request · 退款申请","doc":"userflows","kw":["user_flows.yml"]},{"t":"method","n":"similar_product_recommendation","doc":"similar","kw":["商品标题"]},{"t":"method","n":"human_handoff · 人工客服","doc":"userflows","kw":["user_flows.yml"]},{"t":"method","n":"onboarding · 欢迎引导","doc":"userflows","kw":["user_flows.yml"]}]},{"t":"iface","n":"system_flows.yml","doc":"sysflows","kw":["system_flows.yml","system_collect_information"],"b":"old","children":[{"t":"method","n":"system_collect_information","doc":"sysflows","kw":["system_collect_information"]}]}]},{"t":"iface","n":"main.py · 启动客服","doc":"start","kw":["Uvicorn"],"b":"mod"},{"t":"iface","n":"pyproject.toml · Python 依赖","doc":"start","kw":["Uvicorn"],"b":"mod"},{"t":"iface","n":".env.example · 示例配置","doc":"config","kw":["Settings"],"b":"old"},{"t":"module","n":"关联项目与服务","children":[{"t":"iface","n":"customer-service-frontend","doc":"frontend","kw":["客服前端"],"b":"old"},{"t":"iface","n":"ecommerce-service-backend","doc":"http","kw":["商城 API","GET /orders/"],"b":"old"},{"t":"iface","n":"docker / mysql / initdb","doc":"db","kw":["MySQL"],"b":"old"}]}];
+
+/* DOCS：右侧说明卡 */
+const DOCS = [{"id":"entry","b":"调整","t":"聊天入口与历史查询","f":"shop_agent/api/v1/chat_router.py · L14 · chat","body":"\u003cul>\u003cli>\u003ccode>POST /api/chat\u003c/code> 接收一条消息，调用 \u003ccode>DialogueService.process_message()\u003c/code> 处理本轮对话。\u003c/li>\u003cli>\u003ccode>chat()\u003c/code> 在路由内完成请求与响应转换，两端的数据结构定义在同目录的 \u003ccode>schemas.py\u003c/code>。\u003c/li>\u003cli>\u003ccode>GET /api/chat/history\u003c/code> 回传查询参数 \u003ccode>sender_id\u003c/code>，当前消息列表固定为“你好”和“我不好”两条演示记录。\u003c/li>\u003c/ul>"},{"id":"service","b":"调整","t":"一轮对话的读写顺序","f":"shop_agent/application/dialogue_service.py · L18 · DialogueService.process_message","body":"\u003cul>\u003cli>\u003cb>读取\u003c/b>时，以 \u003ccode>UserMessage.sender_id\u003c/code> 为键取回该用户的对话状态。\u003c/li>\u003cli>\u003cb>处理\u003c/b>时，\u003ccode>DialogueEngine.process_message()\u003c/code> 接收状态和本轮消息，更新同一个状态对象并生成回复。\u003c/li>\u003cli>\u003cb>保存\u003c/b>时，服务等待 \u003ccode>save_state(state)\u003c/code> 完成，再把 \u003ccode>ProcessResult\u003c/code> 交还路由。\u003c/li>\u003cli>用户补发订单卡片时，沿用同一个 \u003ccode>sender_id\u003c/code> 就能取回上一轮等待填槽的任务。\u003c/li>\u003c/ul>"},{"id":"engine","b":"新增","t":"一条消息如何走完一轮对话","f":"shop_agent/domain/dialogue/engine.py · L40 · DialogueEngine.process_message","body":"\u003cul>\u003cli>引擎先准备会话，再用 \u003ccode>begin_turn\u003c/code> 记录本轮用户消息。\u003c/li>\u003cli>\u003cb>文本\u003c/b>先生成计划并校验，\u003cb>对象卡片\u003c/b>先更新焦点，再尝试填写当前任务需要的信息。\u003c/li>\u003cli>转入知识问答或闲聊前，引擎会把正在办理的业务移入 \u003ccode>paused_tasks\u003c/code>。\u003c/li>\u003cli>收到全部回复后，\u003ccode>commit_pending_turn\u003c/code> 把本轮写入会话，引擎再向应用层返回 \u003ccode>ProcessResult\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"state","b":"新增","t":"会话如何记住任务进度","f":"shop_agent/domain/dialogue/state.py · L86 · DialogueState","body":"\u003cul>\u003cli>每个 \u003ccode>sender_id\u003c/code> 对应一份状态，包含会话列表、任务进度和当前聚焦的商品或订单。\u003c/li>\u003cli>\u003ccode>current_task()\u003c/code> 优先返回系统任务。系统收集订单号时，业务任务仍保留在原步骤。\u003c/li>\u003cli>\u003ccode>interrupt_active_task\u003c/code> 把业务任务移入挂起列表，\u003ccode>resume_task\u003c/code> 按流程 ID 取回任务。\u003c/li>\u003cli>距离上次活动\u003cb>超过一小时\u003c/b>后再收到消息，引擎会开启新会话，清空任务和焦点，保留旧会话记录。\u003c/li>\u003c/ul>"},{"id":"plan","b":"新增","t":"从用户文本生成本轮计划","f":"shop_agent/domain/plan/turn_planner.py · L18 · TurnPlanner.predict","body":"\u003cul>\u003cli>规划器把当前消息和会话历史分开传入，同时附上\u003cb>正在执行的任务、挂起任务和焦点对象\u003c/b>。\u003c/li>\u003cli>模型能看到流程说明、槽位与知识意图。构建流程清单时会剔除 \u003ccode>steps\u003c/code>，执行细节留给流程引擎。\u003c/li>\u003cli>\u003ccode>turn_plan.jinja2\u003c/code> 描述任务、知识和闲聊三条轨道，模型可以为复合请求选中多条。\u003c/li>\u003cli>\u003ccode>JsonOutputParser\u003c/code> 解析模型输出，\u003ccode>TurnPlan.from_dict\u003c/code> 再将任务指令转换成命令对象。\u003c/li>\u003c/ul>"},{"id":"validate","b":"新增","t":"每轮只执行一条轨道","f":"shop_agent/domain/plan/validator.py · L7 · TurnPlanValidator.validate","body":"\u003cul>\u003cli>校验器统计计划中非空的轨道。\u003cb>未选中或同时选中多条\u003c/b>时，引擎会请求用户澄清。\u003c/li>\u003cli>任务轨道要求 \u003ccode>commands\u003c/code> 至少包含一条命令，闲聊轨道选中后即可通过。\u003c/li>\u003cli>知识轨道允许\u003cb>多个意图\u003c/b>。每个有对象要求的意图都要与当前焦点类型一致，例如商品咨询需要商品卡片。\u003c/li>\u003cli>校验器通过 \u003ccode>knowledge_intents[intent]\u003c/code> 直接查表，模型输出未知意图时会抛出 \u003ccode>KeyError\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"object","b":"新增","t":"用订单卡片补齐订单号","f":"shop_agent/domain/dialogue/engine.py · L120 · DialogueEngine._handle_object_message","body":"\u003cul>\u003cli>接收卡片时，引擎先记下 \u003ccode>focused_object\u003c/code>，随后跳过文本规划，直接查找待填槽位。\u003c/li>\u003cli>引擎优先读取 \u003ccode>CollectSystemContext\u003c/code>，其次检查业务流程当前的 \u003ccode>CollectSlotStep\u003c/code>。\u003c/li>\u003cli>等待订单号时，订单卡片的 ID 会通过 \u003ccode>SetSlotsCommand\u003c/code> 填入 \u003ccode>order_number\u003c/code>。匹配失败则转入澄清。\u003c/li>\u003cli>代码也支持商品卡片填写 \u003ccode>product_id\u003c/code>。当前相似推荐流程在入口检查该值，尚未配置商品收集步骤。\u003c/li>\u003c/ul>"},{"id":"task","b":"新增","t":"从任务命令到本轮回复","f":"shop_agent/domain/task/handler.py · L22 · TaskHandler.handle","body":"\u003cul>\u003cli>文本规划选中\u003cb>任务轨道\u003c/b>，或对象消息匹配当前槽位时，对话引擎把命令列表交给这里。\u003c/li>\u003cli>\u003ccode>CommandProcessor.run\u003c/code> 先按顺序更新任务和槽位，随后 \u003ccode>FlowExecutor.run_task\u003c/code> 从当前步骤继续。\u003c/li>\u003cli>一次调用可返回\u003cb>多条消息\u003c/b>。例如首次查物流时，助手先确认要办的事，再询问订单号。\u003c/li>\u003c/ul>"},{"id":"collect","b":"新增","t":"缺少订单号时如何跨轮等待","f":"shop_agent/domain/task/flow/executor.py · L62 · FlowExecutor._run_collect_step","body":"\u003cul>\u003cli>\u003ccode>CollectSlotStep\u003c/code> 先尝试从焦点对象取值。例如，当前选中的订单可提供 \u003ccode>order_number\u003c/code>。\u003c/li>\u003cli>缺值时启动 \u003ccode>system_collect_information\u003c/code>。业务任务仍在原收集步骤，挂起列表保持原状。\u003c/li>\u003cli>系统流程发问后遇到 \u003ccode>action_listen\u003c/code>，本轮结束时系统指针已经指向 \u003ccode>end\u003c/code>。\u003c/li>\u003cli>下一轮收到匹配的订单对象，\u003ccode>SetSlotsCommand\u003c/code> 写入订单号。执行器结束收集系统任务，再检查槽位并继续查询。\u003c/li>\u003c/ul>"},{"id":"logistics","b":"新增","t":"从订单号查到物流进度","f":"shop_agent/domain/task/action/custom/lookup_logistics.py · L13 · LookupLogisticsAction.run","body":"\u003cul>\u003cli>演示库中订单 \u003ccode>A20260408002\u003c/code> 对应京东物流，运单号为 \u003ccode>JD000123456789\u003c/code>。\u003c/li>\u003cli>\u003ccode>fetch_logistics\u003c/code> 从订单号构造请求，向商城发起 \u003ccode>GET /orders/{id}/logistics\u003c/code>。\u003c/li>\u003cli>动作写回\u003cb>运单号、物流公司和进度\u003c/b>。进度优先采用 \u003ccode>status_desc\u003c/code>，其次读取 \u003ccode>status\u003c/code>。\u003c/li>\u003cli>若请求失败或返回的 \u003ccode>data\u003c/code> 不是字典，动作写入未知值和稍后重试提示，后续步骤仍会渲染物流模板。\u003c/li>\u003cli>\u003cb>示例核验\u003c/b>采用实际引擎与 YAML，模拟首轮规划和商城返回值。两轮之间用 JSON 恢复任务进度。\u003c/li>\u003c/ul>"},{"id":"repo","b":"复用","t":"按用户保存完整对话状态","f":"shop_agent/infrastructure/repositories/dialogue_state.py · L18 · DialogueStateRepository.load_state","body":"\u003cul>\u003cli>\u003ccode>load_state()\u003c/code> 按 \u003ccode>sender_id\u003c/code> 查询，首次对话直接创建空的 \u003ccode>DialogueState\u003c/code>。\u003c/li>\u003cli>命中记录时，先解析 \u003ccode>state_json\u003c/code>，再用 \u003ccode>DialogueState.from_dict()\u003c/code> 恢复任务、焦点对象和会话记录。\u003c/li>\u003cli>\u003ccode>save_state()\u003c/code> 将 \u003ccode>state.to_dict()\u003c/code> 序列化为 JSON，插入新记录或替换已有记录的整个状态字段，随后提交。\u003c/li>\u003cli>新增持久化字段时，需同步检查 \u003ccode>to_dict()\u003c/code> 和 \u003ccode>from_dict()\u003c/code> 对旧记录的处理。\u003c/li>\u003c/ul>"},{"id":"dto","b":"调整","t":"请求与领域消息的转换","f":"shop_agent/api/v1/schemas.py · L11 · ChatRequest","body":"\u003cul>\u003cli>\u003ccode>ChatRequest\u003c/code> 要求提供 \u003ccode>sender_id\u003c/code>，路由会为缺失或为空的 \u003ccode>message_id\u003c/code> 生成 UUID。\u003c/li>\u003cli>\u003ccode>_build_user_message()\u003c/code> 遇到非空 \u003ccode>text\u003c/code> 就选择文本分支，其余请求进入对象分支。\u003c/li>\u003cli>订单或商品卡片通过 \u003ccode>ChatObject\u003c/code> 传入类型和编号，可附带标题及属性。\u003c/li>\u003cli>\u003ccode>_build_chat_response()\u003c/code> 将 \u003ccode>ProcessResult\u003c/code> 转成 \u003ccode>ChatResponse\u003c/code>，保留用户标识、消息编号和本轮全部回复。\u003c/li>\u003c/ul>"},{"id":"deps","b":"调整","t":"每次请求如何取得服务","f":"shop_agent/api/dependencies.py · L33 · get_dialogue_service","body":"\u003cul>\u003cli>FastAPI 通过 \u003ccode>Depends(get_dialogue_service)\u003c/code> 向聊天路由注入应用服务。\u003c/li>\u003cli>\u003ccode>get_engine()\u003c/code> 返回启动时创建的引擎，同一进程内的请求共享它。\u003c/li>\u003cli>\u003ccode>get_db()\u003c/code> 为每次请求打开独立的 \u003ccode>AsyncSession\u003c/code>，依赖清理时退出会话上下文。\u003c/li>\u003cli>\u003ccode>get_repository()\u003c/code> 用该会话构造仓储，再与共享引擎一起交给 \u003ccode>DialogueService\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"start","b":"调整","t":"本地环境与服务启动","f":"main.py · L6 · main","body":"\u003cul>\u003cli>图中路径以 \u003cb>customer-service-backend\u003c/b> 为起点，依据 2026-12-13 的 \u003ccode>master · 65ea383\u003c/code> 工作区源码。\u003c/li>\u003cli>客服后端要求 \u003cb>Python 3.12 或更高版本\u003c/b>，使用 uv 解析 \u003ccode>pyproject.toml\u003c/code> 中的依赖。\u003c/li>\u003cli>在仓库根目录运行 \u003ccode>docker compose up -d mysql\u003c/code>，启动 MySQL 8.4。\u003c/li>\u003cli>按示例配置模型和数据库后，在商城与客服各自的后端目录分别运行 \u003ccode>uv run python main.py\u003c/code>。\u003c/li>\u003cli>示例配置中，商城监听 \u003ccode>18081\u003c/code>，客服监听 \u003ccode>18082\u003c/code>，客服接口文档位于 \u003ccode>http://127.0.0.1:18082/docs\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"config","b":"复用","t":"七项必填配置与示例差异","f":"shop_agent/conf/config.py · L8 · Settings","body":"\u003cul>\u003cli>\u003ccode>Settings\u003c/code> 从环境变量和客服后端根目录的 \u003ccode>.env\u003c/code> 读取配置，\u003ccode>APP_HOST\u003c/code> 和 \u003ccode>APP_PORT\u003c/code> 控制监听地址。\u003c/li>\u003cli>模型需要 \u003ccode>LLM_BASE_URL\u003c/code>、\u003ccode>LLM_MODEL\u003c/code> 和 \u003ccode>LLM_API_KEY\u003c/code>。\u003c/li>\u003cli>\u003ccode>DATABASE_URL\u003c/code> 指向客服库，\u003ccode>COMMERCE_API_BASE_URL\u003c/code> 指向商城服务。\u003c/li>\u003cli>按这七项填写即可。直接使用 \u003ccode>.env.example\u003c/code> 时，额外的 REDIS_URL、MILVUS_URI、EMBEDDING_NAME 和 EMBEDDING_DIM 会触发 \u003ccode>extra_forbidden\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"build","b":"调整","t":"应用启动时装配对话引擎","f":"shop_agent/application/builder.py · L30 · build_dialogue_engine","body":"\u003cul>\u003cli>\u003ccode>shop_agent/app.py\u003c/code> 的 \u003ccode>lifespan\u003c/code> 依次初始化 HTTP 客户端、对话引擎和数据库引擎。\u003c/li>\u003cli>\u003ccode>build_dialogue_engine()\u003c/code> 用 \u003ccode>FlowLoader.load_many()\u003c/code> 读取 \u003ccode>flow_config\u003c/code> 下的业务流程和系统流程。\u003c/li>\u003cli>构造 \u003ccode>DialogueEngine\u003c/code> 时，装入规划器、校验器、澄清应答器和任务、知识、闲聊三个处理器。\u003c/li>\u003cli>新增知识源时，在这里把提供者加入 \u003ccode>KnowledgeProviderRegistry\u003c/code>，再检查意图与提供者的映射。\u003c/li>\u003c/ul>"},{"id":"userflows","b":"复用","t":"六条用户流程的业务范围","f":"flow_config/user_flows.yml · L42 · flows","body":"\u003cul>\u003cli>文件顶部定义 \u003cb>8 个槽位\u003c/b>。欢迎引导用固定文案介绍服务，相似商品推荐根据商品 ID 选择演示路径。\u003c/li>\u003cli>\u003cb>订单状态查询和物流查询\u003c/b>都先收集订单号，再调用对应的商城查询动作，最后渲染结果。\u003c/li>\u003cli>\u003cb>退款申请\u003c/b>收集订单号和退款原因，随后展示提交提示。当前流程仅配置了模板回复。\u003c/li>\u003cli>\u003cb>人工客服\u003c/b>展示转接提示后结束。该流程的动作清单只有 \u003ccode>action_response\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"sysflows","b":"复用","t":"七条系统流程的触发位置","f":"flow_config/system_flows.yml · L1 · flows","body":"\u003cul>\u003cli>\u003ccode>CommandProcessor\u003c/code> 在启动、恢复、中断和取消业务任务时，按场景选择对应的通知流程。\u003c/li>\u003cli>\u003ccode>FlowExecutor\u003c/code> 在缺少槽位时启动 \u003ccode>system_collect_information\u003c/code>，依次发问和等待输入。\u003c/li>\u003cli>\u003ccode>DialogueState.current_task\u003c/code> 优先返回系统任务，让通知或追问先于后续业务步骤执行。\u003c/li>\u003cli>\u003ccode>system_completed\u003c/code> 和 \u003ccode>system_cannot_handle\u003c/code> 在 YAML 中有定义。当前命令处理器和执行器只主动触发前述五条。\u003c/li>\u003c/ul>"},{"id":"loader","b":"复用","t":"将流程配置读成执行步骤","f":"shop_agent/domain/task/flow/loader.py · L11 · FlowLoader.load_many","body":"\u003cul>\u003cli>装配引擎时，\u003ccode>load_many\u003c/code> 依次读取用户和系统 YAML，把流程与槽位合并为 \u003ccode>FlowsList\u003c/code>。\u003c/li>\u003cli>\u003ccode>FlowStep.from_dict\u003c/code> 根据类型创建开始、收集、动作或结束步骤。\u003c/li>\u003cli>\u003ccode>build_links\u003c/code> 把字符串形式的下一步转为固定跳转，把条件列表转为按顺序判断的分支和兜底跳转。\u003c/li>\u003cli>每条流程的\u003cb>待收集槽位\u003c/b>来自它的 \u003ccode>collect\u003c/code> 步骤，槽位名须在同一份配置中声明。\u003c/li>\u003c/ul>"},{"id":"commands","b":"新增","t":"四种命令怎样改变任务","f":"shop_agent/domain/task/command/processor.py · L9 · CommandProcessor.run","body":"\u003cul>\u003cli>\u003ccode>start_flow\u003c/code> 创建新任务。若已有任务，先将它放入 \u003ccode>paused_tasks\u003c/code>，再发出切换提示。\u003c/li>\u003cli>\u003ccode>set_slots\u003c/code> 把键值合并进当前业务任务，只有存在活动任务时才生效。\u003c/li>\u003cli>\u003ccode>resume_flow\u003c/code> 按流程 ID 从挂起列表找回任务，沿用原步骤和已收集的槽位。\u003c/li>\u003cli>\u003ccode>cancel_flow\u003c/code> 清空当前业务任务和系统任务，再启动取消通知流程。\u003c/li>\u003c/ul>"},{"id":"executor","b":"新增","t":"沿流程执行到需要用户输入","f":"shop_agent/domain/task/flow/executor.py · L15 · FlowExecutor.run_task","body":"\u003cul>\u003cli>\u003ccode>advance_until_action\u003c/code> 反复读取当前任务和步骤。若有系统任务，先处理它。\u003c/li>\u003cli>动作步骤\u003cb>先推进指针\u003c/b>，再创建 \u003ccode>ActionCall\u003c/code>。执行器遇到 \u003ccode>action_listen\u003c/code> 就返回本轮消息。\u003c/li>\u003cli>其余动作交给 \u003ccode>ActionRunner\u003c/code>，执行器合并返回的槽位和消息，再继续推进。\u003c/li>\u003cli>到达 \u003ccode>end\u003c/code> 时清除当前任务。系统任务结束后可继续原业务，全部结束时进入等待。\u003c/li>\u003c/ul>"},{"id":"actions","b":"新增","t":"按动作名称查找并执行","f":"shop_agent/domain/task/action/runner.py · L24 · ActionRunner.run","body":"\u003cul>\u003cli>\u003ccode>build_action_runner\u003c/code> 注册回复、等待两个内置动作，并在 \u003ccode>custom\u003c/code> 包中发现三个自定义动作。\u003c/li>\u003cli>\u003ccode>ActionRegistry.get\u003c/code> 查找 YAML 中指定的动作名称，找不到时抛出 \u003ccode>KeyError\u003c/code>。\u003c/li>\u003cli>动作接收对话状态和参数，返回 \u003ccode>ActionResult\u003c/code>。其中 \u003ccode>messages\u003c/code> 存回复，\u003ccode>slot_updates\u003c/code> 存待写入的槽位。\u003c/li>\u003cli>扩展业务动作时，在 \u003ccode>custom\u003c/code> 下的模块中定义可无参构造的 \u003ccode>Action\u003c/code> 子类，让其名称与 YAML 对应。\u003c/li>\u003c/ul>"},{"id":"response","b":"新增","t":"回复模板与等待信号","f":"shop_agent/domain/task/action/builtin/action_response.py · L17 · ActionResponse.run","body":"\u003cul>\u003cli>\u003ccode>static\u003c/code> 是默认模式。Jinja2 从业务槽位和当前任务上下文取值，直接渲染回复。\u003c/li>\u003cli>\u003ccode>rephrase\u003c/code> 先渲染模板，再让模型结合历史对话和本轮消息改写。\u003c/li>\u003cli>\u003ccode>ActionListen\u003c/code> 已在注册表中。流程执行器看到它的动作名就停止本轮，直接返回已积累的消息。\u003c/li>\u003c/ul>"},{"id":"orders","b":"新增","t":"查询订单状态并整理摘要","f":"shop_agent/domain/task/action/custom/lookup_order_status.py · L13 · LookupOrderStatusAction.run","body":"\u003cul>\u003cli>\u003ccode>fetch_order\u003c/code> 使用业务槽位中的订单号向商城发起 \u003ccode>GET /orders/{id}\u003c/code>。\u003c/li>\u003cli>\u003ccode>order_status\u003c/code> 优先取状态描述。\u003ccode>_build_order_summary\u003c/code> 从订单金额和前两项商品标题拼出摘要。\u003c/li>\u003cli>查不到有效数据时，\u003ccode>order_status\u003c/code> 写入“查询失败”，\u003ccode>order_summary\u003c/code> 保存重试提示。\u003c/li>\u003cli>\u003ccode>show_order_status\u003c/code> 步骤使用两个槽位生成回复。调整展示文案可定位到用户流程配置。\u003c/li>\u003c/ul>"},{"id":"similar","b":"新增","t":"相似商品推荐的演示路径","f":"shop_agent/domain/task/action/custom/recommend_similar_products.py · L14 · RecommendSimilarProductsAction.run","body":"\u003cul>\u003cli>流程起点检查 \u003ccode>product_id\u003c/code>。缺少商品 ID 时，助手提示用户先选择商品。\u003c/li>\u003cli>有 ID 时调用 \u003ccode>fetch_product\u003c/code> 获取商品标题。取不到标题时，回复沿用商品 ID。\u003c/li>\u003cli>当前动作返回一条\u003cb>需求确认消息\u003c/b>，提示正式推荐服务待接入。\u003c/li>\u003c/ul>"},{"id":"knowledge","b":"新增","t":"从咨询意图找到知识来源","f":"shop_agent/domain/knowledge/handler.py · L17 · KnowledgeHandler.handle","body":"\u003cul>\u003cli>\u003ccode>intents.py\u003c/code> 定义了七个意图，覆盖商品、订单、退款、退货、配送、平台规则和通用电商信息。\u003c/li>\u003cli>\u003ccode>product_info\u003c/code> 需要聚焦商品，\u003ccode>order_info\u003c/code> 需要聚焦订单。其余五个意图可以直接咨询。\u003c/li>\u003cli>处理器对来源 ID 去重，再通过 \u003ccode>KnowledgeProviderRegistry\u003c/code> 逐个取出来源并调用 \u003ccode>retrieve\u003c/code>。\u003c/li>\u003cli>各来源返回的 \u003ccode>KnowledgeChunk\u003c/code> 会汇总后交给 \u003ccode>KnowledgeResponder\u003c/code>，一次生成完整答复。\u003c/li>\u003c/ul>"},{"id":"providers","b":"新增","t":"四种知识来源各自提供什么","f":"shop_agent/domain/knowledge/providers.py · L21 · KnowledgeProvider.retrieve","body":"\u003cul>\u003cli>\u003ccode>ProductAPIProvider\u003c/code> 用焦点商品 ID 请求商城商品详情，并将结果转为知识片段。\u003c/li>\u003cli>\u003ccode>OrderAPIProvider\u003c/code> 用订单号并发查询订单和物流，再把两份数据合成一个片段。\u003c/li>\u003cli>\u003ccode>FAQProvider\u003c/code> 固定返回“未检索到相关问题”，\u003ccode>RAGProvider\u003c/code> 固定返回“未检索到相关信息”。\u003c/li>\u003cli>接入新来源时，在 \u003ccode>application/builder.py\u003c/code> 注册提供者，再到 \u003ccode>knowledge/intents.py\u003c/code> 关联对应意图。\u003c/li>\u003c/ul>"},{"id":"answer","b":"新增","t":"把知识片段组织成答复","f":"shop_agent/domain/knowledge/responder.py · L13 · KnowledgeResponder.respond","body":"\u003cul>\u003cli>应答器把所有片段的 \u003ccode>content\u003c/code> 用空行分隔，并带上当前问题与本次会话历史。\u003c/li>\u003cli>\u003ccode>knowledge_respond.jinja2\u003c/code> 要求模型依据已知信息回答，资料不足时请用户补充细节。\u003c/li>\u003cli>\u003ccode>StrOutputParser\u003c/code> 读取模型生成的文本，应答器将其封装为一条 \u003ccode>BotMessage\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"chitchat","b":"新增","t":"闲聊时如何使用上下文","f":"shop_agent/domain/chitchat/handler.py · L15 · ChitchatHandler.handle","body":"\u003cul>\u003cli>用户打招呼或询问助手身份时，规划器可以选择 \u003ccode>chitchat\u003c/code> 轨道。\u003c/li>\u003cli>处理器从 \u003ccode>pending_turn\u003c/code> 取出当前问题，把问题和已提交的会话历史交给 \u003ccode>ChitchatResponder\u003c/code>。\u003c/li>\u003cli>\u003ccode>chitchat_respond.jinja2\u003c/code> 规定问候方式和助手称呼，并要求用户明确提出电商诉求后再切回业务。\u003c/li>\u003c/ul>"},{"id":"clarify","b":"新增","t":"按澄清原因向用户追问","f":"shop_agent/domain/clarify/responder.py · L16 · ClarifyResponder.respond","body":"\u003cul>\u003cli>\u003ccode>ClarifyReason\u003c/code> 覆盖五种计划校验失败原因，以及收到卡片后仍需确认用户意图的情况。\u003c/li>\u003cli>\u003ccode>build_clarify_message\u003c/code> 选择追问内容。例如单独收到订单卡片时，询问要查状态、查物流还是申请退款。\u003c/li>\u003cli>\u003ccode>clarify_respond.jinja2\u003c/code> 要求模型沿用原意，将提示改写成自然的一句话。\u003c/li>\u003cli>\u003cb>空焦点是当前的异常路径。\u003c/b> 第 25 行直接调用 \u003ccode>state.focused_object.to_dict()\u003c/code>，焦点为 \u003ccode>None\u003c/code> 时会抛出 \u003ccode>AttributeError\u003c/code>。\u003c/li>\u003c/ul>"},{"id":"prompts","b":"复用","t":"历史消息怎样进入提示词","f":"shop_agent/prompts/history_builder.py · L8 · HistoryBuilder.build","body":"\u003cul>\u003cli>\u003ccode>HistoryBuilder\u003c/code> 按轮次排列当前会话的历史消息，先写用户输入，再逐条写客服回复。\u003c/li>\u003cli>文本会去除首尾空白，\u003cb>订单和商品卡片\u003c/b>则展开成包含 ID、标题和属性的描述。\u003c/li>\u003cli>\u003ccode>loader.py\u003c/code> 中的 \u003ccode>load_prompt\u003c/code> 按名称读取 \u003ccode>prompts/jinja2\u003c/code> 目录下的模板。\u003c/li>\u003cli>\u003ccode>turn_plan\u003c/code> 约定计划 JSON。\u003ccode>knowledge_respond\u003c/code>、\u003ccode>clarify_respond\u003c/code> 和 \u003ccode>chitchat_respond\u003c/code> 分别控制问答、澄清和闲聊措辞。\u003c/li>\u003c/ul>"},{"id":"llm","b":"复用","t":"规划和回复共用语言模型","f":"shop_agent/infrastructure/llm.py · L5 · init_chat_model","body":"\u003cul>\u003cli>LangChain 通过 OpenAI 兼容接口创建共享模型，\u003ccode>temperature\u003c/code> 设为 0，示例模型为 \u003ccode>qwen-plus\u003c/code>。\u003c/li>\u003cli>\u003ccode>TurnPlanner\u003c/code> 使用 \u003ccode>JsonOutputParser\u003c/code> 解析结果，再由 \u003ccode>TurnPlan.from_dict()\u003c/code> 构造计划。\u003c/li>\u003cli>知识、闲聊和澄清应答器各自加载提示词，通过 \u003ccode>ainvoke()\u003c/code> 异步生成文本回复。\u003c/li>\u003cli>任务中的 \u003ccode>ActionResponse\u003c/code> 也能调用模型。调整回复时可从对应的流程配置和提示词入手。\u003c/li>\u003c/ul>"},{"id":"http","b":"复用","t":"共享客户端查询商城数据","f":"shop_agent/infrastructure/http_client.py · L8 · init_http_client","body":"\u003cul>\u003cli>应用启动时创建共享的 \u003ccode>httpx.AsyncClient\u003c/code>，关闭时调用 \u003ccode>close_http_client()\u003c/code> 释放连接。\u003c/li>\u003cli>任务动作通过 \u003ccode>custom/shared.py\u003c/code> 请求商城。查订单状态读取 \u003ccode>/orders/{order_id}\u003c/code>，查物流在该路径后追加 \u003ccode>/logistics\u003c/code>。\u003c/li>\u003cli>知识问答中的 \u003ccode>OrderAPIProvider\u003c/code> 并发请求订单与物流，\u003ccode>ProductAPIProvider\u003c/code> 查询 \u003ccode>/products/{product_id}\u003c/code>。\u003c/li>\u003cli>任务的查询函数在请求异常时返回 \u003ccode>None\u003c/code>，订单和物流动作据此写入查询失败时的回复内容。\u003c/li>\u003c/ul>"},{"id":"db","b":"测试","t":"客服状态表与数据库初始化","f":"shop_agent/infrastructure/db/models/dialogue_state.py · L7 · DialogueStateRecord","body":"\u003cul>\u003cli>\u003ccode>DialogueStateRecord\u003c/code> 映射到 \u003ccode>customer_service.dialogue_states\u003c/code>，每位用户占一行。\u003c/li>\u003cli>主键 \u003ccode>sender_id\u003c/code> 为 VARCHAR(255)，\u003ccode>state_json\u003c/code> 用 TEXT 保存完整快照。\u003c/li>\u003cli>MySQL 首次初始化空数据卷时，依次执行 \u003ccode>docker/mysql/initdb\u003c/code> 下的两份 SQL，建立客服表并写入商城演示数据。\u003c/li>\u003cli>客服启动时，\u003ccode>database.py\u003c/code> 中的 \u003ccode>init_db_engine()\u003c/code> 创建异步引擎和会话工厂，建表逻辑位于初始化 SQL。\u003c/li>\u003c/ul>"},{"id":"frontend","b":"测试","t":"前端选卡与消息发送","f":"../customer-service-frontend/src/App.vue · L277 · sendOrder","body":"\u003cul>\u003cli>开发服务器监听 \u003ccode>5173\u003c/code>。Vite 把 \u003ccode>/api\u003c/code> 转发给客服，去掉 \u003ccode>/commerce\u003c/code> 前缀后把请求转发给商城。\u003c/li>\u003cli>前端按 \u003ccode>sender_id\u003c/code> 从商城获取用户的订单和商品列表，供用户选卡。\u003c/li>\u003cli>\u003ccode>sendOrder()\u003c/code> 和 \u003ccode>sendProduct()\u003c/code> 将卡片类型、编号、标题与属性放进 \u003ccode>object\u003c/code>，通过聊天接口发送。\u003c/li>\u003cli>例如，演示用户 \u003ccode>u1001\u003c/code> 选择订单 \u003ccode>A20260408002\u003c/code> 后，客服收到类型为 \u003ccode>order\u003c/code> 的对象消息。\u003c/li>\u003c/ul>"}];
+
+/* TOUR：导览站点 */
+const TOUR = [{"tab":"over","tree":null,"sl":"全景","title":"第 1 站 · 从一句「帮我查物流」开始","text":"用户先发文字，再点选一个订单。跟着这两次请求，看客服如何\u003cb>记住缺少的信息\u003c/b>、接着查询并返回结果。"},{"tab":"over","tree":"chat_router.py","sl":"接入","title":"第 2 站 · 谁收到了这条消息？","text":"前端把用户 \u003ccode>u1001\u003c/code> 的问题送到 \u003cb>POST /api/chat\u003c/b>。路由补齐消息编号，把文字封装成 \u003ccode>UserMessage\u003c/code>。"},{"tab":"seq","tree":"load_state()","sl":"读状态","title":"第 3 站 · 先找回上次的对话","text":"应用服务按 \u003ccode>sender_id\u003c/code> 读取快照。假设用户这次开启新会话，既没有进行中的任务，也没有选中订单。"},{"tab":"flow","tree":"TurnPlanner","sl":"规划","title":"第 4 站 · 模型决定要做什么","text":"本例中，规划器选择 \u003ccode>start_flow\u003c/code> 并指定物流查询。校验器要求只选一条轨道，任务计划还需要至少一条命令。"},{"tab":"flow","tree":"_run_collect_step","sl":"追问","title":"第 5 站 · 为什么首轮会有两条回复？","text":"系统先确认启动物流查询，发现缺少订单号，又问「请告诉我你的订单号」。\u003cb>业务步骤停在收集处\u003c/b>，系统发出等待信号，应用服务保存状态。"},{"tab":"seq","tree":"_object_slot_command()","sl":"选订单","title":"第 6 站 · 订单卡片怎样接上上一轮？","text":"同一用户点选 \u003ccode>A20260408002\u003c/code>。引擎恢复上一轮状态，用卡片 ID 直接填写 \u003ccode>order_number\u003c/code>，跳过文本规划。"},{"tab":"flow","tree":"LookupLogisticsAction","sl":"查物流","title":"第 7 站 · 把商城数据写入任务","text":"收集流程结束，业务流程继续。查询动作向商城获取\u003cb>物流公司、运单号和进度\u003c/b>，查询失败时用提示文本填充结果。"},{"tab":"seq","tree":"save_state()","sl":"保存","title":"第 8 站 · 用户何时收到结果？","text":"模板把物流信息组织成回复。引擎把本轮写入会话，应用服务保存快照后，路由才返回 \u003ccode>ChatResponse\u003c/code>。"},{"tab":"over","tree":null,"sl":"定位","title":"第 9 站 · 回到全景图，按问题找代码","text":"要看物流步骤，搜索 \u003cb>logistics_tracking\u003c/b>。要看直接咨询订单信息的路径，搜索 \u003cb>OrderAPIProvider\u003c/b>，它会同时查询订单和物流。"}];
+
+/* ════════ MAP-DATA-END ════════ */
+/* ════════ MAP-DATA-END ════════ */
+
+/* ════════ 引擎固定区（一般无需改动） ════════ */
+
+/* ════════ MAP_META 元信息注入（读取数据区 MAP_META，填充到 DOM） ════════ */
+(function applyMeta() {
+  const M = (typeof MAP_META !== 'undefined' ? MAP_META : {}) || {};
+  if (M.title) document.title = M.title;
+  const h1 = document.querySelector('header h1');
+  if (h1 && M.h1) h1.textContent = M.h1;
+  const sub = document.querySelector('.title-block p');
+  if (sub && M.subtitle) sub.innerHTML = M.subtitle;
+  const statsBox = document.querySelector('header .stats');
+  if (statsBox && Array.isArray(M.stats)) {
+    statsBox.innerHTML = M.stats.map(s =>
+      `<div class="stat"><span class="num${s.amber ? ' amber' : ''}">${s.num}</span><span class="lbl">${s.lbl}</span></div>`
+    ).join('');
+  }
+  const proj = document.querySelector('.tree-head .proj');
+  if (proj && M.project) proj.textContent = M.project;
+  const cap = document.querySelector('.doc-head .cap');
+  if (cap && M.docCap) cap.textContent = M.docCap;
+  const wHero = document.querySelector('.welcome h2');
+  if (wHero && M.h1) wHero.textContent = M.h1;
+  const wSub = document.querySelector('.welcome .w-sub');
+  if (wSub && M.welcomeSub) wSub.innerHTML = M.welcomeSub;
+  const wList = document.querySelector('.welcome ul');
+  if (wList && Array.isArray(M.welcomeItems)) {
+    wList.innerHTML = M.welcomeItems.map(i =>
+      `<li><span class="wi">${i.icon || ''}</span>${i.html || ''}</li>`
+    ).join('');
+  }
+})();
+/* 欢迎层 key：由 MAP_META.slug 派生，每张新图必须换 slug，否则老访客看不到新图欢迎层 */
+const WELCOME_KEY = (((typeof MAP_META !== 'undefined' && MAP_META) || {}).slug || 'codemap') + '-welcomed';
+
+/* 图源回填到"查看源码"折叠块（页签被裁剪时对应元素不存在，跳过即可） */
+const SRC_MAP = { over: OVER_SRC, seq: SEQ_SRC, flow: FLOW_SRC };
+Object.entries(SRC_MAP).forEach(([name, src]) => {
+  const el = document.getElementById('src-' + name);
+  if (el && src) el.textContent = src;
+});
+
+mermaid.initialize({
+  startOnLoad: false, securityLevel: 'loose', theme: 'base',
+  fontFamily: '"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif',
+  themeVariables: {
+    primaryColor: '#e6f6ec', primaryBorderColor: '#17a45f', primaryTextColor: '#1f2430',
+    lineColor: '#a6aebc', secondaryColor: '#f1f3f6', tertiaryColor: '#f7f8fa',
+    actorBkg: '#eaf1fe', actorBorder: '#7ea6f4', actorTextColor: '#1c3257',
+    actorLineColor: '#c9d4e6',
+    signalColor: '#3c434d', signalTextColor: '#3c434d',
+    noteBkgColor: '#fff8e1', noteBorderColor: '#eec04b', noteTextColor: '#6b4e00',
+    activationBkgColor: '#e8f1ff', activationBorderColor: '#7ea6f4',
+    labelBoxBkgColor: '#f1f3f6', labelBoxBorderColor: '#9aa3af',
+    loopTextColor: '#5c6370', sequenceNumberColor: '#ffffff',
+    clusterBkg: '#f4f8ff', clusterBorder: '#b9cdec',
+    fontSize: '14px'
+  },
+  /* 自然尺寸渲染（字号清晰），再由 JS 按容器宽度做适配缩放 */
+  flowchart: { curve: 'basis', nodeSpacing: 36, rankSpacing: 46, useMaxWidth: false, padding: 14 },
+  sequence: { useMaxWidth: false, actorMargin: 34, messageMargin: 32, noteMargin: 10,
+    mirrorActors: false, height: 44, boxMargin: 9, actorFontSize: 14,
+    messageFontSize: 13, noteFontSize: 12, actorFontWeight: 600, wrap: false }
+});
+
+/* ══════════════ 内联 SVG 图标（IDEA 风格） ══════════════ */
+const ICON_CHEV = '<svg width="8" height="8" viewBox="0 0 8 8"><path d="M1.5 1.2 L7 4 L1.5 6.8 Z" fill="currentColor" stroke="none"/></svg>';
+const ICONS = {
+  module: '<svg width="15" height="15" viewBox="0 0 16 16"><defs><linearGradient id="gm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8def"/><stop offset="1" stop-color="#3574f0"/></linearGradient></defs><rect x="1.5" y="2.5" width="13" height="11" rx="2.2" fill="url(#gm1)" stroke="#2456c4" stroke-width=".8"/><rect x="1.5" y="2.5" width="13" height="4.2" rx="2.2" fill="#8fb2f6" opacity=".85"/><circle cx="8" cy="9.8" r="1.7" fill="#fff" opacity=".95"/></svg>',
+  pkg: '<svg width="15" height="15" viewBox="0 0 16 16"><path d="M1.5 4.5 Q1.5 3 3 3 H5.8 L7.3 4.8 H13 Q14.5 4.8 14.5 6.3 V12 Q14.5 13.5 13 13.5 H3 Q1.5 13.5 1.5 12 Z" fill="#f8cf7d" stroke="#d9a520" stroke-width=".9"/><path d="M1.5 7.2 H14.5" stroke="#e8b84f" stroke-width=".8"/></svg>',
+  cls: '<svg width="15" height="15" viewBox="0 0 16 16"><defs><linearGradient id="gc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c86f4"/><stop offset="1" stop-color="#2d63cf"/></linearGradient></defs><circle cx="8" cy="8" r="6.3" fill="url(#gc1)" stroke="#2456c4" stroke-width=".8"/><text x="8" y="10.8" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Georgia">C</text></svg>',
+  iface: '<svg width="15" height="15" viewBox="0 0 16 16"><defs><linearGradient id="gi1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34b377"/><stop offset="1" stop-color="#1d8f5b"/></linearGradient></defs><circle cx="8" cy="8" r="6.3" fill="url(#gi1)" stroke="#177a4d" stroke-width=".8"/><text x="8" y="10.8" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Georgia">I</text></svg>',
+  method: '<svg width="14" height="14" viewBox="0 0 16 16"><rect x="4.4" y="4.4" width="7.2" height="7.2" rx="1.8" transform="rotate(45 8 8)" fill="#ece5fd" stroke="#7a5af8" stroke-width="1.1"/><circle cx="8" cy="8" r="1.4" fill="#7a5af8"/></svg>',
+};
+
+/* ══════════════ 渲染左树（可折叠嵌套结构） ══════════════ */
+function countDesc(item) {
+  let n = 0;
+  (item.children || []).forEach(c => { n += 1 + countDesc(c); });
+  return n;
+}
+function buildBranch(item, depth) {
+  const branch = document.createElement('div');
+  branch.className = 'tbranch open';
+  branch.dataset.t = item.t;
+
+  const row = document.createElement('div');
+  row.className = 'tnode' + (item.b === 'old' ? ' dim' : '');
+  row.style.paddingLeft = '6px';
+  row.dataset.item = JSON.stringify({ n: item.n, doc: item.doc || null, kw: item.kw || [], t: item.t });
+  const hasKids = !!(item.children && item.children.length);
+  const chev = hasKids ? ICON_CHEV : '';
+  const icon = ICONS[item.t === 'class' ? 'cls' : item.t === 'iface' ? 'iface' : item.t];
+  const badge = (item.b && item.t !== 'method')
+    ? `<span class="badge ${item.b}">${item.b === 'new' ? '新增' : item.b === 'mod' ? '调整' : '复用'}</span>` : '';
+  const kidsN = hasKids ? `<span class="kids-n">${countDesc(item)}</span>` : '';
+  const nameCls = ['name', depth <= 1 ? 'mono' : '',
+    item.t === 'method' && item.b === 'new' ? 'm-new' : '',
+    item.t !== 'method' && item.b === 'mod' ? 'mod-name' : ''].join(' ');
+  row.innerHTML = `<span class="chev ${hasKids ? '' : 'hidden'}">${chev}</span><span class="kico">${icon}</span><span class="${nameCls}" title="${item.n}">${item.n}</span>${kidsN}${badge}`;
+  branch.appendChild(row);
+
+  /* 交互：
+     · 点箭头 → 折叠/展开（模块、包、类、接口均可）
+     · 点行（有 doc）→ 三方联动；无 doc 的分组节点 → 点行即折叠切换
+     · 双击行 → 折叠/展开 */
+  const toggle = () => {
+    branch.classList.toggle('closed');
+    requestAnimationFrame(() => { if (activeTree) drawLinks(); });
+  };
+  if (hasKids) {
+    row.querySelector('.chev').addEventListener('click', e => { e.stopPropagation(); toggle(); });
+    row.addEventListener('dblclick', e => { e.stopPropagation(); toggle(); });
+  }
+  if (item.doc) {
+    row.addEventListener('click', e => {
+      e.stopPropagation();
+      expandAncestors(row);
+      setActive(row, true);
+    });
+    row.addEventListener('mouseenter', () => setActive(row, false));
+  } else if (hasKids) {
+    row.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+  }
+  branch._toggle = toggle;
+
+  if (hasKids) {
+    const wrap = document.createElement('div');
+    wrap.className = 'tkids-wrap';
+    const inner = document.createElement('div');
+    inner.className = 'tkids-inner';
+    item.children.forEach(c => inner.appendChild(buildBranch(c, depth + 1)));
+    wrap.appendChild(inner);
+    branch.appendChild(wrap);
+  }
+  return branch;
+}
+
+function renderTree() {
+  const root = document.getElementById('tree');
+  root.innerHTML = '';
+  TREE.forEach(item => root.appendChild(buildBranch(item, 0)));
+  /* 底部状态条：按树数据统计 */
+  const acc = {};
+  (function walk(list) { list.forEach(it => {
+    if (it.b) acc[it.b] = (acc[it.b] || 0) + 1;
+    if (it.children) walk(it.children);
+  }); })(TREE);
+  document.getElementById('treeFoot').innerHTML =
+    `<span class="fn"><span class="fdot" style="background:var(--green)"></span>新增 <b>${acc.new || 0}</b></span>` +
+    `<span class="fn"><span class="fdot" style="background:var(--amber)"></span>调整 <b>${acc.mod || 0}</b></span>` +
+    `<span class="fn"><span class="fdot" style="background:#b6bdc7"></span>复用 <b>${acc.old || 0}</b></span>` +
+    `<span style="margin-left:auto;color:var(--text-3)">IDEA 风格 · 双击折叠</span>`;
+}
+
+/* 展开某行的全部祖先（折叠的节点里的目标恢复可见） */
+function expandAncestors(row) {
+  let p = row.parentElement ? row.parentElement.closest('.tbranch') : null;
+  while (p) { p.classList.remove('closed'); p = p.parentElement ? p.parentElement.closest('.tbranch') : null; }
+}
+
+/* 树工具栏 */
+document.getElementById('btnExpandAll').addEventListener('click', () => {
+  document.querySelectorAll('.tbranch').forEach(b => b.classList.remove('closed'));
+});
+document.getElementById('btnCollapseAll').addEventListener('click', () => {
+  document.querySelectorAll('.tbranch').forEach(b => { if (b.dataset.t !== 'module') b.classList.add('closed'); });
+  setActive(null, false);
+});
+document.getElementById('btnCollapseMethods').addEventListener('click', () => {
+  document.querySelectorAll('.tbranch').forEach(b => {
+    b.classList.toggle('closed', b.dataset.t === 'class' || b.dataset.t === 'iface');
+  });
+});
+
+/* ══════════════ 树搜索过滤 ══════════════ */
+const searchInput = document.getElementById('treeSearch');
+const searchCount = document.getElementById('searchCount');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  const branches = [...document.querySelectorAll('.tbranch')];
+  const rows = [...document.querySelectorAll('.tnode')];
+  /* 先还原所有名称 */
+  rows.forEach(r => {
+    const info = JSON.parse(r.dataset.item || '{}');
+    const nameEl = r.querySelector('.name');
+    if (nameEl && nameEl.textContent !== info.n) nameEl.textContent = info.n;
+  });
+  if (!q) {
+    branches.forEach(b => b.classList.remove('fhide'));
+    searchCount.textContent = '';
+    return;
+  }
+  const matchRows = new Set();
+  rows.forEach(r => {
+    const info = JSON.parse(r.dataset.item || '{}');
+    if ((info.n || '').toLowerCase().includes(q)) matchRows.add(r);
+  });
+  /* 隐藏没有任何匹配后代的分支，并展开含匹配的分支 */
+  branches.forEach(b => {
+    const has = [...b.querySelectorAll('.tnode')].some(r => matchRows.has(r));
+    b.classList.toggle('fhide', !has);
+    if (has) b.classList.remove('closed');
+  });
+  /* 高亮命中文字 */
+  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('(' + esc + ')', 'ig');
+  matchRows.forEach(r => {
+    const info = JSON.parse(r.dataset.item || '{}');
+    const nameEl = r.querySelector('.name');
+    if (nameEl) nameEl.innerHTML = info.n.replace(re, '<mark>$1</mark>');
+  });
+  searchCount.textContent = matchRows.size ? matchRows.size + ' 项' : '无结果';
+});
+
+/* ══════════════ 渲染右侧说明 ══════════════ */
+function renderDocs() {
+  const root = document.getElementById('docs');
+  const meta = { '新增': ['new', 'var(--green)'], '调整': ['mod', 'var(--amber)'],
+    '测试': ['new', 'var(--purple)'], '复用': ['old', '#9aa3af'] };
+  DOCS.forEach(d => {
+    const [cls, color] = meta[d.b];
+    const el = document.createElement('div');
+    el.className = 'doc'; el.id = 'doc-' + d.id; el.dataset.b = d.b;
+    el.style.setProperty('--dc', color);
+    el.innerHTML = `<h3><span class="badge ${cls}">${d.b}</span>${d.t}<span class="pin">🔗 点击联动</span></h3><div class="file">${d.f}</div>${d.body}`;
+    /* 点击说明卡 → 反向联动：高亮树行 + 图节点，连线从左贯穿到右 */
+    el.addEventListener('click', () => {
+      const row = [...document.querySelectorAll('.tnode')]
+        .find(r => { const info = JSON.parse(r.dataset.item || '{}'); return info.doc === d.id; });
+      if (row) {
+        expandAncestors(row);
+        setActive(row, true);
+        if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+    root.appendChild(el);
+  });
+}
+/* 说明卡类型过滤 */
+document.querySelectorAll('.dchip').forEach(ch => ch.addEventListener('click', () => {
+  document.querySelectorAll('.dchip').forEach(c => c.classList.toggle('on', c === ch));
+  const f = ch.dataset.f;
+  document.querySelectorAll('.doc').forEach(d => {
+    d.style.display = (f === 'all' || d.dataset.b === f) ? '' : 'none';
+  });
+}));
+
+/* ══════════════ 联动核心 ══════════════ */
+let activeTree = null, pinned = false;
+const linkLayer = document.getElementById('linkLayer');
+
+function findSvgMatches(keywords, includeHidden = false) {
+  const out = [];
+  TABS.forEach(name => {
+    const box = document.getElementById('box-' + name);
+    if (!box || (!includeHidden && box.offsetParent === null)) return; // 隐藏的 tab 不参与
+    const seen = new Set();
+    box.querySelectorAll('text, tspan, foreignObject span, foreignObject div').forEach(t => {
+      const txt = (t.textContent || '').trim();
+      if (!keywords.some(k => txt.includes(k))) return;
+      let g = t.closest('g.node, g.actor, g.rootGroup, g.edgeLabel, g.cluster');
+      if (g && !seen.has(g)) {
+        seen.add(g); out.push({ el: g, box });
+      } else if (!g && !seen.has(t)) {
+        seen.add(t); out.push({ el: t, box });
+      }
+    });
+  });
+  return out;
+}
+
+function setActive(treeEl, pin) {
+  document.querySelectorAll('.tnode.active').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.doc.active').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.mermaid-box .hl, .mermaid-box .hl2').forEach(n => n.classList.remove('hl', 'hl2'));
+  if (!treeEl) { linkLayer.querySelectorAll('path.lk, circle.src-dot').forEach(n => n.remove()); activeTree = null; pinned = false; return; }
+  treeEl.classList.add('active');
+  activeTree = treeEl;
+  if (pin) pinned = true;
+
+  const info = JSON.parse(treeEl.dataset.item || '{}');
+  const docEl = document.getElementById('doc-' + info.doc);
+  if (docEl) {
+    docEl.classList.add('active');
+    if (docEl.scrollIntoView) docEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  const matches = findSvgMatches(info.kw || []);
+  if (matches.length) {
+    /* 滚动主目标进入视野（第一个匹配） */
+    const box = matches[0].box;
+    const mRect = matches[0].el.getBoundingClientRect();
+    const bRect = box.getBoundingClientRect();
+    const wrapEl = box.parentElement;
+    if (wrapEl.scrollIntoView) wrapEl.scrollIntoView({ block: 'nearest' });
+    if (wrapEl.scrollBy) wrapEl.scrollBy({ top: (mRect.top - bRect.top) - 100, behavior: 'smooth' });
+  } else if (info.kw && info.kw.length) {
+    /* 当前标签页没有匹配节点 → 自动切到有关键词的标签页 */
+    const tabOrder = TABS;
+    const cur = document.querySelector('.tab.on').dataset.tab;
+    for (const name of tabOrder) {
+      if (name === cur) continue;
+      const found = findSvgMatches(info.kw, true).some(m => m.box.id === 'box-' + name);
+      if (found) { selectTab(name); break; }
+    }
+  }
+  /* 树折叠/展开有 0.2s 高度过渡动画，rAF 时行可能仍是 0 尺寸；
+     连续几帧重绘，直到布局稳定，保证连线不丢 */
+  for (let k = 0; k <= 6; k++) requestAnimationFrame(() => drawLinks());
+  setTimeout(() => drawLinks(), 240);
+}
+
+/* 连线：树行 → 图主目标（一条主线）→ 右侧说明卡；
+   其余匹配只加次级光圈（hl2），不画线 —— 避免多线交叉穿线 */
+function drawLinks() {
+  linkLayer.querySelectorAll('path.lk, circle.src-dot').forEach(n => n.remove());
+  if (!activeTree) return;
+  const tR = activeTree.getBoundingClientRect();
+  if (!tR.width && !tR.height) return;
+
+  const info = JSON.parse(activeTree.dataset.item || '{}');
+  const matches = findSvgMatches(info.kw || []).filter(m => {
+    const r = m.el.getBoundingClientRect();
+    return r.width || r.height;
+  });
+  if (!matches.length) return;
+
+  const stage = document.getElementById('stage');
+  const sR = stage.getBoundingClientRect();
+  const rel = r => ({ x1: r.left - sR.left, y1: r.top - sR.top,
+    x2: r.right - sR.left, y2: r.bottom - sR.top,
+    cx: r.left - sR.left + r.width / 2, cy: r.top - sR.top + r.height / 2 });
+
+  const tRel = rel(tR);
+  let main = matches[0], mainRel = rel(main.el.getBoundingClientRect()), bestD = Infinity;
+  matches.forEach(m => {
+    const mr = rel(m.el.getBoundingClientRect());
+    const d = Math.abs(mr.cy - tRel.cy);
+    if (d < bestD) { bestD = d; main = m; mainRel = mr; }
+  });
+  main.el.classList.add('hl');
+  matches.forEach(m => { if (m !== main) m.el.classList.add('hl2'); });
+
+  const mkPath = (d, withArrow) => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d); p.setAttribute('class', 'lk');
+    if (withArrow) p.setAttribute('marker-end', 'url(#lkarrow)');
+    linkLayer.appendChild(p);
+  };
+  const mkDot = (x, y) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 4);
+    c.setAttribute('class', 'src-dot');
+    linkLayer.appendChild(c);
+  };
+  const curve = (x1, y1, x2, y2) => {
+    const dx = Math.max(56, Math.abs(x2 - x1) * 0.42);
+    return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+  };
+
+  const s1x = tRel.x2, s1y = tRel.cy;
+  const e1x = mainRel.x1 - 6, e1y = mainRel.cy;
+  mkPath(curve(s1x + 4, s1y, e1x, e1y), true);
+  mkDot(s1x, s1y);
+
+  const docEl = document.getElementById('doc-' + info.doc);
+  if (docEl && docEl.offsetParent !== null) {
+    const dRel = rel(docEl.getBoundingClientRect());
+    mkPath(curve(mainRel.x2, mainRel.cy, dRel.x1 - 6, dRel.cy), true);
+    mkDot(mainRel.x2, mainRel.cy);
+  }
+}
+
+/* 反向联动：点击图节点 → 激活对应树节点（自动展开其祖先链） */
+function bindReverse() {
+  document.querySelectorAll('.mermaid-box g.node, .mermaid-box g.actor').forEach(g => {
+    g.style.cursor = 'pointer';
+    g.addEventListener('click', () => {
+      const txt = (g.textContent || '').trim();
+      const hit = TREE_SEARCH.find(it => it.doc && (it.kw || []).some(k => txt.includes(k)) && it.t !== 'method');
+      const fallback = TREE_SEARCH.find(it => it.doc && (it.kw || []).some(k => txt.includes(k)));
+      const target = hit || fallback;
+      if (target) {
+        const el = target._row;
+        if (el) { expandAncestors(el); setActive(el, true); }
+      }
+    });
+  });
+}
+let TREE_SEARCH = [];
+function indexRows() {
+  TREE_SEARCH = [];
+  document.querySelectorAll('.tnode').forEach(row => {
+    const info = JSON.parse(row.dataset.item || '{}');
+    if (info.doc !== null) TREE_SEARCH.push({ n: info.n, t: info.t, doc: info.doc, kw: info.kw, _row: row });
+  });
+}
+
+/* ══════════════ 图缩放 / 平移：自然尺寸渲染 + 适配 + 拖拽 + 滚轮 ══════════════ */
+const ZOOM_MIN = 0.35, ZOOM_MAX = 2.5;
+const zoom = Object.fromEntries(TABS.map(t => [t, { fit: true, scale: 1 }]));
+function naturalSize(tab) {
+  const svg = document.getElementById('box-' + tab).querySelector('svg');
+  if (!svg) return null;
+  let w = 0, h = 0;
+  const vba = svg.getAttribute('viewBox');
+  if (vba) {
+    const parts = vba.trim().split(/[\s,]+/).map(Number);
+    w = parts[2]; h = parts[3];
+  }
+  if (!w || !h) {
+    w = parseFloat(svg.getAttribute('width')) || svg.clientWidth;
+    h = parseFloat(svg.getAttribute('height')) || svg.clientHeight;
+    if (!w || !h) return null;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  }
+  return { svg, w, h };
+}
+function fitScale(tab, ns) {
+  const wrap = document.getElementById('wrap-' + tab);
+  /* 用 border-box 宽度而非 clientWidth：滚动条出现/消失时适配比例不抖动 */
+  const avail = Math.max(240, wrap.getBoundingClientRect().width - 74);
+  return Math.min(1, avail / ns.w);
+}
+function currentScale(tab) {
+  const ns = naturalSize(tab);
+  if (!ns) return 1;
+  return zoom[tab].fit ? fitScale(tab, ns) : zoom[tab].scale;
+}
+function applyZoom(tab) {
+  const ns = naturalSize(tab);
+  if (!ns) return;
+  const scale = zoom[tab].fit ? fitScale(tab, ns) : zoom[tab].scale;
+  zoom[tab].scale = scale;
+  ns.svg.setAttribute('preserveAspectRatio', 'xMidYMin meet');
+  ns.svg.style.width = (ns.w * scale) + 'px';
+  ns.svg.style.height = (ns.h * scale) + 'px';
+  const lab = document.getElementById('zoomVal');
+  const cur = document.querySelector('.tab.on');
+  if (lab && cur && cur.dataset.tab === tab) lab.textContent = Math.round(scale * 100) + '%';
+}
+/* 以视口坐标 anchor 为锚点缩放：缩放前后光标/中心点下的图内容保持不动 */
+function setScale(tab, scale, anchor) {
+  const ns = naturalSize(tab);
+  if (!ns) return;
+  const wrap = document.getElementById('wrap-' + tab);
+  const before = ns.svg.getBoundingClientRect();
+  const ax = anchor && before.width ? (anchor.x - before.left) / before.width : 0;
+  const ay = anchor && before.height ? (anchor.y - before.top) / before.height : 0;
+  /* 下限取「绝对下限」与「适配比例」的较小值：大图也能用滚轮退回全貌 */
+  const fit = fitScale(tab, ns);
+  const lower = Math.min(ZOOM_MIN, fit);
+  const next = Math.min(ZOOM_MAX, Math.max(lower, scale));
+  /* 大图缩到底时直接切回适配模式，避免滚动条宽度引起的比例漂移 */
+  if (fit < ZOOM_MIN && next <= lower + 0.0005) zoom[tab].fit = true;
+  else { zoom[tab].fit = false; zoom[tab].scale = next; }
+  applyZoom(tab);
+  if (anchor) {
+    const after = ns.svg.getBoundingClientRect();
+    wrap.scrollLeft += (after.left + ax * after.width) - anchor.x;
+    wrap.scrollTop += (after.top + ay * after.height) - anchor.y;
+  }
+  requestAnimationFrame(() => { if (activeTree) drawLinks(); });
+}
+function centerAnchor(tab) {
+  const r = document.getElementById('wrap-' + tab).getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+document.querySelectorAll('.zbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = document.querySelector('.tab.on').dataset.tab;
+    const z = btn.dataset.z;
+    if (z === 'fit') {
+      zoom[tab].fit = true;
+      applyZoom(tab);
+      requestAnimationFrame(() => { if (activeTree) drawLinks(); });
+    } else if (z === '100') setScale(tab, 1, centerAnchor(tab));
+    else if (z === 'in') setScale(tab, currentScale(tab) * 1.25, centerAnchor(tab));
+    else if (z === 'out') setScale(tab, currentScale(tab) / 1.25, centerAnchor(tab));
+  });
+});
+
+/* 滚轮缩放：以光标为锚点做指数步进；按住 Shift/Alt 时保留原生滚动，源码区始终原生滚动 */
+document.querySelectorAll('.diagram-wrap').forEach(wrap => {
+  const tab = wrap.id.slice('wrap-'.length);
+  wrap.addEventListener('wheel', e => {
+    if (e.shiftKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('details.src')) return;
+    if (!naturalSize(tab)) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? wrap.clientHeight : 1;
+    const step = Math.min(1.6, Math.max(0.6, Math.exp(-e.deltaY * unit * 0.0015)));
+    setScale(tab, currentScale(tab) * step, { x: e.clientX, y: e.clientY });
+  }, { passive: false });
+
+  /* 左键按住拖拽平移：位移超过 4px 才判定为拖拽，避免吞掉图节点的点击联动 */
+  let dragging = false, moved = false, suppressClick = false;
+  let sx = 0, sy = 0, sl = 0, st = 0;
+  wrap.addEventListener('click', e => {
+    if (!suppressClick) return;
+    e.preventDefault(); e.stopPropagation(); suppressClick = false;
+  }, true);
+  wrap.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || (e.target.closest && e.target.closest('details.src'))) return;
+    dragging = true; moved = false; suppressClick = false;
+    sx = e.clientX; sy = e.clientY;
+    sl = wrap.scrollLeft; st = wrap.scrollTop;
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    if (!moved) {
+      moved = true;
+      wrap.classList.add('panning');
+      const sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+    }
+    wrap.scrollLeft = sl - dx;
+    wrap.scrollTop = st - dy;
+  });
+  const endPan = () => {
+    if (!dragging) return;
+    dragging = false;
+    wrap.classList.remove('panning');
+    /* 不设超时清除：由紧随其后的 click 消费，或由下一次 pointerdown 重置，
+       避免浏览器延迟派发 click 时抑制失效、导致拖拽结束误触发节点联动 */
+    if (moved) suppressClick = true;
+  };
+  window.addEventListener('pointerup', endPan);
+  window.addEventListener('pointercancel', endPan);
+});
+
+/* ══════════════ 标签切换 / 事件 ══════════════ */
+function selectTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+  document.querySelectorAll('.diagram-wrap').forEach(w => w.classList.remove('on'));
+  document.getElementById('wrap-' + name).classList.add('on');
+  requestAnimationFrame(() => { applyZoom(name); if (activeTree) drawLinks(); });
+}
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+});
+document.getElementById('clearBtn').addEventListener('click', () => setActive(null, false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { setActive(null, false); searchInput.blur(); }
+  if (tourStep >= 0) {
+    if (e.key === 'ArrowRight') goStep(tourStep + 1);
+    if (e.key === 'ArrowLeft') goStep(tourStep - 1);
+  }
+});
+window.addEventListener('resize', () => {
+  TABS.forEach(applyZoom);
+  if (activeTree) drawLinks();
+});
+document.querySelectorAll('.diagram-wrap').forEach(w => w.addEventListener('scroll', () => { if (activeTree) drawLinks(); }));
+/* 监听必须挂在真实滚动容器上：#treePanel/#docPanel 是 overflow:hidden 的外壳，
+   scroll 事件不冒泡，挂外壳永远收不到（issue #3）；真正滚动的是内部 #tree/#docs（overflow:auto） */
+document.getElementById('docs').addEventListener('scroll', () => { if (activeTree) drawLinks(); });
+document.getElementById('tree').addEventListener('scroll', () => { if (activeTree) drawLinks(); });
+document.getElementById('treePanel').addEventListener('mouseleave', () => { if (!pinned) setActive(null, false); });
+
+/* ══════════════ 主线导航条引擎（数据 TOUR 在文件头数据区） ══════════════ */
+
+function buildRail() {
+  const rail = document.getElementById('railSteps');
+  rail.innerHTML = TOUR.map((s, k) =>
+    `<button class="rstep" data-k="${k}" title="${s.title}"><span class="rs-n">${k === TOUR.length - 1 ? '🎉' : k + 1}</span><span>${s.sl}</span></button>`
+  ).join('');
+  rail.querySelectorAll('.rstep').forEach(b => b.addEventListener('click', () => startTourAt(+b.dataset.k)));
+}
+function updateRail(cur) {
+  document.querySelectorAll('.rstep').forEach(b => {
+    const k = +b.dataset.k;
+    b.classList.toggle('cur', k === cur);
+    b.classList.toggle('done', cur >= 0 && k < cur);
+  });
+}
+
+/* ══════════════ 导览引擎 ══════════════ */
+let tourStep = -1;
+const tourEl = document.getElementById('tour');
+function findRowByName(part) {
+  return [...document.querySelectorAll('.tnode')].find(r => {
+    const nameEl = r.querySelector('.name');
+    return nameEl && nameEl.textContent.includes(part);
+  });
+}
+function goStep(i) {
+  if (i < 0 || i >= TOUR.length) return endTour();
+  tourStep = i;
+  const s = TOUR[i];
+  document.body.classList.add('touring');
+  tourEl.classList.add('show');
+  document.getElementById('tourNum').textContent = `${i + 1} / ${TOUR.length}`;
+  document.getElementById('tourTitle').textContent = s.title;
+  document.getElementById('tourText').innerHTML = s.text;
+  document.getElementById('tourHint').textContent = s.tree ? '已联动：左树 ⇄ 图 ⇄ 右侧说明' : '看中间的全景地图';
+  document.getElementById('tourPrev').style.visibility = i === 0 ? 'hidden' : 'visible';
+  document.getElementById('tourNext').textContent = i === TOUR.length - 1 ? '完成 ✓' : '下一站 →';
+  const dots = document.getElementById('tourDots');
+  dots.innerHTML = TOUR.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'cur' : ''}" data-k="${k}"></i>`).join('');
+  dots.querySelectorAll('i').forEach(d => d.addEventListener('click', () => goStep(+d.dataset.k)));
+  updateRail(i);
+
+  selectTab(s.tab);
+  if (s.tree) {
+    const row = findRowByName(s.tree);
+    if (row) {
+      expandAncestors(row);
+      setActive(row, true);
+      if (row.scrollIntoView) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  } else {
+    setActive(null, false);
+  }
+}
+function startTourAt(i) { goStep(Math.max(0, Math.min(i, TOUR.length - 1))); }
+function startTour() { goStep(0); }
+function endTour() {
+  tourStep = -1;
+  tourEl.classList.remove('show');
+  document.body.classList.remove('touring');
+  updateRail(-1);
+}
+document.getElementById('tourBtn').addEventListener('click', startTour);
+document.getElementById('tourClose').addEventListener('click', endTour);
+document.getElementById('tourPrev').addEventListener('click', () => goStep(tourStep - 1));
+document.getElementById('tourNext').addEventListener('click', () => goStep(tourStep + 1));
+
+/* 欢迎浮层：首次访问给一个明确起点 */
+const welcomeMask = document.getElementById('welcomeMask');
+try { if (localStorage.getItem(WELCOME_KEY)) welcomeMask.classList.add('hide'); } catch (e) {}
+function dismissWelcome() {
+  welcomeMask.classList.add('hide');
+  try { localStorage.setItem(WELCOME_KEY, '1'); } catch (e) {}
+}
+document.getElementById('wStart').addEventListener('click', () => { dismissWelcome(); startTour(); });
+document.getElementById('wFree').addEventListener('click', dismissWelcome);
+
+/* ══════════════ 时序图变更配色后处理 ══════════════
+   mermaid 时序图不支持按参与者上色，渲染后按 🆕 标记补色：
+   含 🆕 的 actor → 绿色（新增）；否则 → 灰色（复用/外部） */
+function styleSequence(box) {
+  box.querySelectorAll('g.actor').forEach(g => {
+    const t = g.textContent || '';
+    const rect = g.querySelector('rect');
+    if (!rect) return;
+    if (t.includes('🆕')) {
+      rect.style.fill = '#e6f6ec'; rect.style.stroke = '#17a45f'; rect.style.strokeWidth = '2px';
+    } else {
+      rect.style.fill = '#f1f3f6'; rect.style.stroke = '#9aa3af'; rect.style.strokeWidth = '1.2px';
+      rect.style.strokeDasharray = '5 3';
+    }
+  });
+  box.querySelectorAll('g.note').forEach(g => {
+    const r = g.querySelector('rect');
+    if (r) { r.style.rx = '6px'; }
+  });
+}
+
+/* ══════════════ 启动 ══════════════ */
+renderTree();
+renderDocs();
+indexRows();
+buildRail();
+try {
+  for (const name of TABS) {
+    const src = { over: OVER_SRC, seq: SEQ_SRC, flow: FLOW_SRC }[name];
+    if (!src) continue;
+    const rendered = await mermaid.render('svg-' + name, src);
+    document.getElementById('box-' + name).innerHTML = rendered.svg;
+    styleSequence(document.getElementById('box-' + name));
+  }
+  bindReverse();
+  TABS.forEach(applyZoom);
+} catch (err) {
+  const firstBox = document.getElementById('box-' + TABS[0]);
+  if (firstBox) firstBox.innerHTML =
+    '<div class="box-err">Mermaid 渲染失败：<br>' + String(err).replace(/</g, '&lt;') + '</div>';
+}
+</script>
+</body>
+</html>

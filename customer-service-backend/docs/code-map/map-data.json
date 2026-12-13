@@ -1,0 +1,1403 @@
+{
+  "meta": {
+    "title": "电商客服 后端全景图",
+    "h1": "电商客服后端 · 代码全景图",
+    "subtitle": "<b>master</b> · 65ea383 <i> / </i> 2026-12-13 <i> / </i> 工作区源码",
+    "stats": [
+      {
+        "num": "3",
+        "lbl": "对话轨道"
+      },
+      {
+        "num": "6",
+        "lbl": "业务流程"
+      },
+      {
+        "num": "7",
+        "lbl": "系统流程"
+      },
+      {
+        "num": "5",
+        "lbl": "注册动作"
+      }
+    ],
+    "project": "customer-service-backend",
+    "docCap": "模块说明与源码位置",
+    "slug": "customer-service-backend",
+    "welcomeSub": "用两轮<b>物流查询</b>，读懂 FastAPI 接口、对话引擎和任务流程。<style>/* Architecture labels for the four built-in filters. */\n.badge, .dchip:not([data-f=\"all\"]), .legend i:nth-child(-n+4) { font-size: 0; letter-spacing: 0; }\n.badge::after { font-size: 10px; }\n.dchip::after, .legend i::after { font-size: 11px; }\n.badge.new::after, [data-f=\"新增\"]::after { content: '领域'; }\n.badge.mod::after, [data-f=\"调整\"]::after { content: '入口'; }\n.badge.old::after, [data-f=\"复用\"]::after { content: '适配'; }\n.doc[data-b=\"测试\"] .badge::after, [data-f=\"测试\"]::after,\n.tnode[data-item*='\"doc\":\"frontend\"'] .badge::after, .tnode[data-item*='\"doc\":\"db\"'] .badge::after { content: '外部'; }\n.doc[data-b=\"测试\"] .badge, .tnode[data-item*='\"doc\":\"frontend\"'] .badge, .tnode[data-item*='\"doc\":\"db\"'] .badge {\n  color: var(--accent-deep); border-color: #b9cdec; background: var(--accent-soft);\n}\n.badge.old { color: #586578; }\n.legend i:nth-child(1)::after { content: '核心处理'; }\n.legend i:nth-child(2)::after { content: '状态与支持'; }\n.legend i:nth-child(3)::after { content: '外部服务'; }\n.legend i:nth-child(4)::after { content: '等待与兜底'; }\n.tree-foot .fn { display: none; }\n.tree-foot::before { content: '按目录浏览 · 点击定位源码'; }\n.tnode.dim .name, .tnode.dim .name.mono { color: #536175; }\n.tnode .name.mod-name { color: #875807; }\n.doc-head .cap, .legend, .stat .lbl, .title-block p, .tree-title .proj { color: #566476; }\n.legend .lg-esc, .rail-hint, .doc h3 .pin, .doc-head .cap { color: #637287; }\n.doc code, .doc .file { overflow-wrap: anywhere; word-break: normal; }\n.doc .file { font-size: 11px; }\n.doc ul { font-size: 13px; }\n.doc .pin { display: none; }\n.mermaid-box svg { margin-inline: auto; }\n.mermaid-box { padding: 14px; }\n.diagram-wrap { padding: 16px 18px 34px; }\n.rail-steps { scrollbar-width: thin; }\n.rail-steps::-webkit-scrollbar { display: block; height: 5px; }\n.tkids-wrap { margin-left: 9px; padding-left: 5px; }\n.tnode .name.mono { font-size: 12px; }\n.mermaid-box svg .hl, .mermaid-box svg .hl tspan { font-weight: 700; fill: #b64912 !important; }\n@media (min-width: 941px) {\n  body.touring #center { padding-bottom: 202px; }\n  .tour { left: calc((100vw - var(--doc-w) + var(--tree-w))/2); bottom: 10px; width: min(560px, calc(100vw - var(--tree-w) - var(--doc-w) - 16px)); }\n}\n@media (max-width: 1650px) {\n  :root { --tree-w: 22vw; --doc-w: 26vw; }\n  .rail-hint, .legend .lg-esc { display: none; }\n  .rail { gap: 6px; padding-inline: 8px; }\n  .rstep { padding-inline: 3px 6px; gap: 3px; }\n  .doc h3 { gap: 5px; }\n  #docs { padding-inline: 9px; }\n  .doc { padding-inline: 12px; }\n  .doc-chips { flex-wrap: wrap; }\n  .tab { padding-inline: 10px; }\n}\n@media (max-width: 1220px) {\n  .rail-cap, .tree-foot span, .zval { display: none; }\n  .tab { padding-inline: 6px; white-space: nowrap; }\n  .zbtn { padding-inline: 6px; }\n  .doc-head { padding-inline: 8px; }\n  .dchip { padding-inline: 6px; }\n  header .stat:nth-child(n+3) { display: none; }\n  .tree-title { flex-wrap: wrap; }\n  .tnode { gap: 2px; }\n  .tkids-wrap { margin-left: 5px; padding-left: 3px; }\n  .legend { gap: 9px; padding-inline: 8px; }\n  .diagram-wrap { padding-inline: 6px; }\n}\n@media (max-width: 940px) {\n  header .stats, header #clearBtn, .tree-foot, .legend, .tabs .zsep, .tabs .zval, .tabs [data-z=\"100\"] { display: none; }\n  #tourBtn { margin-left: auto; }\n  .stage { grid-template-columns: 36% minmax(0,1fr); grid-template-rows: minmax(0, 62%) minmax(0, 38%); }\n  #docPanel { grid-column: 1/-1; border-top: 1px solid var(--border); }\n  .doc-head { display: flex; align-items: center; gap: 10px; padding-block: 5px; }\n  .doc-chips { margin-top: 0; }\n  .tabs { overflow-x: auto; padding-inline: 4px; }\n  .tree-tools { flex-wrap: wrap; }\n  .ttool { min-width: 54px; }\n  .tour { bottom: 5px; }\n}\n@media (max-width: 640px) {\n  header { padding-inline: 8px; gap: 5px; }\n  .logo, .tree-title, .doc-head .cap, .tree-tools, .tree-head .tree-title, .title-block i:last-of-type, .tnode .badge { display: none; }\n  header .hbtn { padding-inline: 5px; font-size: 11px; }\n  .title-block h1 { font-size: 13px; }\n  .title-block p { font-size: 10px; }\n  .stage { grid-template-columns: 42% minmax(0,1fr); grid-template-rows: 51% 49%; }\n  #center { grid-column: 1/-1; grid-row: 1; }\n  #treePanel { grid-row: 2; grid-column: 1; }\n  #docPanel { grid-row: 2; grid-column: 2; }\n  .tree-head { padding: 5px; }\n  .tree-search { margin: 0; }\n  .doc { padding: 7px; }\n  .doc ul { font-size: 12px; padding-left: 12px; }\n  .doc .file, .doc code { font-size: 10px; }\n  .doc h3 { font-size: 12px; }\n  .tnode .name, .tnode .name.mono { font-size: 11px; }\n  .kico, .tour .t-hintline, .doc-chips { display: none; }\n  .tnode .name { overflow: visible; }\n  .tnode { min-width: max-content; }\n  .tkids-inner { overflow-x: auto; }\n}\n</style>",
+    "welcomeItems": [
+      {
+        "icon": "🧭",
+        "html": "<span><b>跟着 9 站导览</b>，从「帮我查物流」走到发送订单卡片、查询商城和保存回复。</span>"
+      },
+      {
+        "icon": "🔍",
+        "html": "<span>在工程树搜索 <b>FlowExecutor</b>，或用中文搜索「物流」定位业务配置。</span>"
+      },
+      {
+        "icon": "🔗",
+        "html": "<span>点击<b>工程树、图中节点或说明卡</b>，查看对应代码位置和调用关系。</span>"
+      }
+    ]
+  },
+  "tabs": [
+    "over",
+    "seq",
+    "flow"
+  ],
+  "over": "flowchart LR\n  %%{init: {\"htmlLabels\":false,\"flowchart\": {\"htmlLabels\": false, \"nodeSpacing\":24, \"rankSpacing\": 24, \"padding\":10, \"subGraphTitleMargin\":{\"top\":5,\"bottom\":9}}}}%%\n  subgraph Boot[\"服务启动与流程装配 · main.py / flow_config\"]\n    direction LR\n    Env[\"Settings<br/>读取环境配置\"]:::oldc --> Main[\"main.py<br/>Uvicorn · 18082\"]:::newc\n    Main --> Life[\"FastAPI lifespan<br/>初始化共享资源\"]:::newc\n    Life --> Build[\"build_dialogue_engine<br/>装配处理器\"]:::newc\n    Files[\"user_flows.yml\"]:::oldc --> Loader[\"FlowLoader<br/>合并两份 YAML\"]:::oldc\n    System[\"system_flows.yml\"]:::oldc --> Loader\n    Loader --> Build\n  end\n  subgraph Help[\"知识问答与闲聊 · domain / knowledge + chitchat\"]\n    direction LR\n    KH[\"KnowledgeHandler<br/>匹配知识意图\"]:::newc --> Provider[\"知识源<br/>商城 API、FAQ、RAG\"]:::oldc\n    Provider --> KR[\"KnowledgeResponder<br/>合并知识片段\"]:::newc\n    KR --> Model[\"语言模型<br/>OpenAI 兼容接口\"]:::extc\n    Prompts[\"Jinja2 提示词<br/>HistoryBuilder\"]:::oldc -.-> CR[\"ChitchatResponder<br/>生成闲聊回复\"]:::newc\n    Prompts -.-> KR\n    Small[\"ChitchatHandler<br/>读取本轮与历史\"]:::newc --> CR\n    CR --> Model\n  end\n  subgraph Work[\"业务任务 · domain / task\"]\n    direction LR\n    Task[\"TaskHandler<br/>处理命令列表\"]:::newc --> Cmd[\"CommandProcessor<br/>更新任务与槽位\"]:::newc\n    Cmd --> Exec[\"FlowExecutor<br/>按步骤推进\"]:::newc\n    Exec --> Actions[\"ActionRunner<br/>按动作名分发\"]:::newc\n    Actions --> Biz[\"商城 API · 18081<br/>订单状态 · 物流 · 商品标题\"]:::extc\n    Exec --> Wait[\"action_listen<br/>本轮停止推进\"]:::warnc\n    Actions --> Reply[\"ActionResponse<br/>渲染回复\"]:::oldc\n  end\n  subgraph Decide[\"消息分流 · domain / dialogue + plan\"]\n    direction LR\n    Gate[\"DialogueEngine<br/>按消息类型分流\"]:::newc\n    Gate -->|文本| Plan[\"TurnPlanner<br/>模型生成 TurnPlan\"]:::newc\n    Plan --> Check[\"TurnPlanValidator<br/>校验唯一轨道\"]:::newc\n    Gate -->|卡片| Focus[\"FocusedObject<br/>匹配待填槽位\"]:::oldc\n    Check -->|通过| Tracks[\"按计划选择处理器<br/>任务、知识或闲聊\"]:::newc\n    Check -->|拒绝| Ask[\"ClarifyResponder<br/>追问用户意图\"]:::warnc\n    Focus -->|未命中| Ask\n    Focus -->|命中| Slot[\"SetSlotsCommand<br/>填槽后走任务轨道\"]:::newc\n  end\n  subgraph Request[\"消息入口与状态读写 · api / application\"]\n    direction LR\n    Browser[\"客服前端 · 5173<br/>文字或卡片\"]:::extc --> Chat[\"POST /api/chat<br/>ChatRequest\"]:::newc\n    Browser --> History[\"GET /api/chat/history<br/>两条固定示例\"]:::warnc\n    Chat --> Service[\"DialogueService<br/>读状态、处理、保存\"]:::newc\n    Deps[\"依赖注入<br/>每次请求一个实例\"]:::oldc -.-> Service\n    Service --> Engine[\"DialogueEngine<br/>处理一轮对话\"]:::newc\n    Engine --> State[\"DialogueState<br/>会话与任务\"]:::oldc\n    Service <--> Repo[\"状态仓储<br/>读取与保存快照\"]:::oldc\n    Repo <--> DB[(\"MySQL<br/>dialogue_states\")]:::extc\n  end\nclassDef newc fill:#e6f6ec,stroke:#17a45f,stroke-width:2px,color:#0b5c3a\nclassDef oldc fill:#f1f3f6,stroke:#9aa3af,stroke-width:1.2px,stroke-dasharray:5 3\nclassDef extc fill:#eaf1fe,stroke:#3574f0\nclassDef warnc fill:#fff4e0,stroke:#e6a23c\nclassDef errc fill:#fdecec,stroke:#e5484d",
+  "seq": "sequenceDiagram\n  %%{init: {\"sequence\":{\"width\":105,\"actorMargin\":12,\"messageMargin\":18,\"noteMargin\":10,\"boxMargin\":10,\"diagramMarginX\":10}}}%%\n  autonumber\n  participant UI as 客服前端\n  participant API as 聊天路由\n  participant S as 应用服务\n  participant R as 状态仓储\n  participant E as 对话引擎\n  participant T as 任务处理器\n  participant M as 商城 API\n  Note over UI,M: 第一轮 · 用户 u1001 询问物流，当前无订单焦点\n  UI->>API: 帮我查物流\n  API->>S: UserMessage\n  S->>R: load_state\n  R-->>S: DialogueState\n  S->>E: process_message\n  E->>E: 规划与校验\n  E->>T: start_flow<br/>logistics_tracking\n  T->>T: 确认启动并追问\n  T-->>E: 两条 BotMessage\n  E-->>S: 提交本轮 · ProcessResult\n  S->>R: 保存追问进度\n  Note over S,T: action_listen 结束本轮，业务任务停在 ask_order_number\n  S-->>API: 本轮结果\n  API-->>UI: 确认和追问\n  Note over UI,M: 第二轮 · 同一 sender_id 发送订单卡片，跳过文本规划\n  UI->>API: order 卡片<br/>A20260408002\n  API->>S: 对象消息\n  S->>R: 读取上轮快照\n  R-->>S: 恢复待填槽位\n  S->>E: process_message\n  E->>E: 匹配订单号\n  E->>T: SetSlotsCommand\n  T->>T: 继续业务流程\n  T->>M: 查询订单物流\n  alt 成功\n    M-->>T: 京东物流<br/>JD000123456789\n    T->>T: 写入三项物流信息\n  else 查询失败\n    T->>T: 写入失败提示\n  end\n  T-->>E: 渲染物流回复\n  E-->>S: commit_pending_turn\n  S->>R: save_state\n  S-->>API: ProcessResult\n  API-->>UI: ChatResponse",
+  "flow": "flowchart TB\n  %%{init: {\"htmlLabels\":false,\"flowchart\": {\"htmlLabels\": false, \"nodeSpacing\":38, \"rankSpacing\": 24, \"padding\":10}}}%%\n  Start[\"POST /api/chat · 查物流<br/>DialogueService 读取状态\"]:::newc --> Begin[\"DialogueEngine · begin_turn<br/>准备会话并记录输入\"]:::newc\n  Begin -->|文本| Plan[\"TurnPlanner.predict<br/>根据历史与任务生成计划\"]:::newc\n  Begin -->|卡片| Obj[\"更新 FocusedObject<br/>_object_slot_command\"]:::oldc\n  Plan --> Test{\"TurnPlanValidator<br/>计划有效？\"}:::newc\n  Test -->|物流任务| Task[\"TaskHandler.handle<br/>CommandProcessor.run\"]:::newc\n  Test -->|否| Clar[\"ClarifyResponder<br/>根据原因澄清\"]:::warnc\n  Obj -->|匹配待填槽| Set[\"SetSlotsCommand<br/>order → order_number\"]:::newc\n  Obj -->|未匹配| Clar\n  Set --> Task\n  Clar -->|焦点为空| Fail[\"访问空对象的 to_dict<br/>AttributeError\"]:::errc\n  Task --> Run[\"FlowExecutor.run_task<br/>系统任务优先\"]:::newc\n  Run --> Collect{\"ask_order_number<br/>能取到订单号？\"}:::newc\n  Collect -->|没有| Ask[\"system_collect_information<br/>请告诉我你的订单号。\"]:::warnc\n  Ask --> Wait[\"action_listen<br/>业务步骤保留在 collect\"]:::warnc\n  Collect -->|已有| Call[\"ActionRunner.run<br/>执行物流查询动作\"]:::newc\n  Call --> Shop[\"商城 API<br/>GET /orders/{id}/logistics\"]:::extc\n  Shop -->|有数据| Good[\"LookupLogisticsAction<br/>写入承运商、运单号和进度\"]:::oldc\n  Shop -->|失败| Bad[\"写入未知值和<br/>物流查询失败提示\"]:::warnc\n  Good --> Answer[\"ActionResponse<br/>渲染物流回复，结束任务\"]:::newc\n  Bad --> Answer\n  Save[\"commit_pending_turn<br/>save_state · 保存完整快照\"]:::newc\n  Clar -->|澄清成功| Save\n  Wait --> Save\n  Answer --> Save\n  Save --> Finish[\"ChatResponse<br/>返回本轮消息列表\"]:::newc\nclassDef newc fill:#e6f6ec,stroke:#17a45f,stroke-width:2px,color:#0b5c3a\nclassDef oldc fill:#f1f3f6,stroke:#9aa3af,stroke-width:1.2px,stroke-dasharray:5 3\nclassDef extc fill:#eaf1fe,stroke:#3574f0\nclassDef warnc fill:#fff4e0,stroke:#e6a23c\nclassDef errc fill:#fdecec,stroke:#e5484d",
+  "tree": [
+    {
+      "t": "module",
+      "n": "shop_agent",
+      "children": [
+        {
+          "t": "pkg",
+          "n": "api",
+          "children": [
+            {
+              "t": "pkg",
+              "n": "v1",
+              "children": [
+                {
+                  "t": "iface",
+                  "n": "chat_router.py",
+                  "doc": "entry",
+                  "kw": [
+                    "POST /api/chat",
+                    "聊天路由"
+                  ],
+                  "b": "mod",
+                  "children": [
+                    {
+                      "t": "method",
+                      "n": "chat() · 接收消息",
+                      "doc": "entry",
+                      "kw": [
+                        "POST /api/chat"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "history() · 演示记录",
+                      "doc": "entry",
+                      "kw": [
+                        "GET /api/chat/history"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "_build_user_message()",
+                      "doc": "dto",
+                      "kw": [
+                        "UserMessage",
+                        "ChatRequest"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "_build_chat_response()",
+                      "doc": "dto",
+                      "kw": [
+                        "ChatResponse"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "t": "iface",
+                  "n": "schemas.py",
+                  "doc": "dto",
+                  "kw": [
+                    "ChatRequest"
+                  ],
+                  "b": "mod",
+                  "children": [
+                    {
+                      "t": "class",
+                      "n": "ChatRequest",
+                      "doc": "dto",
+                      "kw": [
+                        "ChatRequest"
+                      ],
+                      "b": "mod"
+                    },
+                    {
+                      "t": "class",
+                      "n": "ChatResponse",
+                      "doc": "dto",
+                      "kw": [
+                        "ChatResponse"
+                      ],
+                      "b": "mod"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "iface",
+              "n": "dependencies.py",
+              "doc": "deps",
+              "kw": [
+                "每次请求一个实例"
+              ],
+              "b": "mod",
+              "children": [
+                {
+                  "t": "method",
+                  "n": "get_dialogue_service()",
+                  "doc": "deps",
+                  "kw": [
+                    "每次请求一个实例"
+                  ]
+                },
+                {
+                  "t": "method",
+                  "n": "get_db() · 请求会话",
+                  "doc": "deps",
+                  "kw": [
+                    "每次请求一个实例"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "application",
+          "children": [
+            {
+              "t": "class",
+              "n": "DialogueService",
+              "doc": "service",
+              "kw": [
+                "DialogueService",
+                "应用服务"
+              ],
+              "b": "mod",
+              "children": [
+                {
+                  "t": "method",
+                  "n": "process_message() · 读写",
+                  "doc": "service",
+                  "kw": [
+                    "DialogueService",
+                    "process_message"
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "iface",
+              "n": "builder.py",
+              "doc": "build",
+              "kw": [
+                "build_dialogue_engine"
+              ],
+              "b": "mod",
+              "children": [
+                {
+                  "t": "method",
+                  "n": "build_dialogue_engine()",
+                  "doc": "build",
+                  "kw": [
+                    "build_dialogue_engine"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "domain / dialogue",
+          "children": [
+            {
+              "t": "class",
+              "n": "DialogueEngine",
+              "doc": "engine",
+              "kw": [
+                "DialogueEngine",
+                "对话引擎"
+              ],
+              "b": "new",
+              "children": [
+                {
+                  "t": "method",
+                  "n": "_prepare_session()",
+                  "doc": "state",
+                  "kw": [
+                    "准备会话",
+                    "会话与任务"
+                  ]
+                },
+                {
+                  "t": "method",
+                  "n": "_handle_text_message()",
+                  "doc": "engine",
+                  "kw": [
+                    "按消息类型分流"
+                  ]
+                },
+                {
+                  "t": "method",
+                  "n": "_handle_object_message()",
+                  "doc": "object",
+                  "kw": [
+                    "FocusedObject",
+                    "_object_slot_command"
+                  ]
+                },
+                {
+                  "t": "method",
+                  "n": "_object_slot_command()",
+                  "doc": "object",
+                  "kw": [
+                    "_object_slot_command",
+                    "SetSlotsCommand"
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "class",
+              "n": "DialogueState",
+              "doc": "state",
+              "kw": [
+                "DialogueState"
+              ],
+              "b": "new",
+              "children": [
+                {
+                  "t": "method",
+                  "n": "current_task() · 系统优先",
+                  "doc": "state",
+                  "kw": [
+                    "系统任务优先",
+                    "会话与任务"
+                  ]
+                },
+                {
+                  "t": "method",
+                  "n": "commit_pending_turn()",
+                  "doc": "state",
+                  "kw": [
+                    "commit_pending_turn"
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "class",
+              "n": "FocusedObject",
+              "doc": "object",
+              "kw": [
+                "FocusedObject"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "iface",
+              "n": "messages.py",
+              "doc": "dto",
+              "kw": [
+                "UserMessage",
+                "ProcessResult",
+                "ChatRequest"
+              ],
+              "b": "mod"
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "domain / plan",
+          "children": [
+            {
+              "t": "class",
+              "n": "TurnPlanner",
+              "doc": "plan",
+              "kw": [
+                "TurnPlanner",
+                "规划与校验"
+              ],
+              "b": "new",
+              "children": [
+                {
+                  "t": "method",
+                  "n": "predict() · 生成计划",
+                  "doc": "plan",
+                  "kw": [
+                    "TurnPlanner.predict",
+                    "生成 TurnPlan"
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "class",
+              "n": "TurnPlan",
+              "doc": "plan",
+              "kw": [
+                "生成 TurnPlan"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "class",
+              "n": "TurnPlanValidator",
+              "doc": "validate",
+              "kw": [
+                "TurnPlanValidator",
+                "按计划选择处理器"
+              ],
+              "b": "new"
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "domain / task",
+          "children": [
+            {
+              "t": "class",
+              "n": "TaskHandler",
+              "doc": "task",
+              "kw": [
+                "TaskHandler",
+                "任务处理器"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "iface",
+              "n": "contexts.py",
+              "doc": "collect",
+              "kw": [
+                "ask_order_number"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "pkg",
+              "n": "command",
+              "children": [
+                {
+                  "t": "class",
+                  "n": "CommandProcessor",
+                  "doc": "commands",
+                  "kw": [
+                    "CommandProcessor"
+                  ],
+                  "b": "new",
+                  "children": [
+                    {
+                      "t": "method",
+                      "n": "start_flow · 新建任务",
+                      "doc": "commands",
+                      "kw": [
+                        "start_flow"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "set_slots · 填槽",
+                      "doc": "commands",
+                      "kw": [
+                        "SetSlotsCommand"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "resume_flow · 恢复",
+                      "doc": "commands",
+                      "kw": [
+                        "更新任务与槽位"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "cancel_flow · 取消",
+                      "doc": "commands",
+                      "kw": [
+                        "更新任务与槽位"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "t": "class",
+                  "n": "SetSlotsCommand",
+                  "doc": "object",
+                  "kw": [
+                    "SetSlotsCommand"
+                  ],
+                  "b": "new"
+                }
+              ]
+            },
+            {
+              "t": "pkg",
+              "n": "flow",
+              "children": [
+                {
+                  "t": "class",
+                  "n": "FlowLoader",
+                  "doc": "loader",
+                  "kw": [
+                    "FlowLoader"
+                  ],
+                  "b": "old",
+                  "children": [
+                    {
+                      "t": "method",
+                      "n": "load_many() · 合并流程",
+                      "doc": "loader",
+                      "kw": [
+                        "合并两份 YAML"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "t": "class",
+                  "n": "FlowExecutor",
+                  "doc": "executor",
+                  "kw": [
+                    "FlowExecutor"
+                  ],
+                  "b": "new",
+                  "children": [
+                    {
+                      "t": "method",
+                      "n": "run_task() · 推进任务",
+                      "doc": "executor",
+                      "kw": [
+                        "FlowExecutor.run_task",
+                        "按步骤推进"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "advance_until_action()",
+                      "doc": "executor",
+                      "kw": [
+                        "按步骤推进",
+                        "action_listen"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "_run_collect_step()",
+                      "doc": "collect",
+                      "kw": [
+                        "ask_order_number",
+                        "业务步骤保留"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "t": "class",
+                  "n": "CollectSlotStep",
+                  "doc": "collect",
+                  "kw": [
+                    "ask_order_number"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "iface",
+                  "n": "models.py · FlowsList",
+                  "doc": "loader",
+                  "kw": [
+                    "FlowLoader"
+                  ],
+                  "b": "old"
+                },
+                {
+                  "t": "iface",
+                  "n": "links.py · 步骤跳转",
+                  "doc": "loader",
+                  "kw": [
+                    "按步骤推进"
+                  ],
+                  "b": "old"
+                }
+              ]
+            },
+            {
+              "t": "pkg",
+              "n": "action",
+              "children": [
+                {
+                  "t": "iface",
+                  "n": "builder.py · 动作发现",
+                  "doc": "actions",
+                  "kw": [
+                    "按动作名分发"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "class",
+                  "n": "ActionRegistry",
+                  "doc": "actions",
+                  "kw": [
+                    "按动作名分发"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "class",
+                  "n": "ActionRunner",
+                  "doc": "actions",
+                  "kw": [
+                    "ActionRunner"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "pkg",
+                  "n": "builtin",
+                  "children": [
+                    {
+                      "t": "class",
+                      "n": "ActionResponse",
+                      "doc": "response",
+                      "kw": [
+                        "ActionResponse"
+                      ],
+                      "b": "new"
+                    },
+                    {
+                      "t": "class",
+                      "n": "ActionListen",
+                      "doc": "response",
+                      "kw": [
+                        "action_listen"
+                      ],
+                      "b": "new"
+                    }
+                  ]
+                },
+                {
+                  "t": "pkg",
+                  "n": "custom",
+                  "children": [
+                    {
+                      "t": "class",
+                      "n": "LookupLogisticsAction",
+                      "doc": "logistics",
+                      "kw": [
+                        "LookupLogisticsAction",
+                        "写入承运商",
+                        "物流查询失败提示"
+                      ],
+                      "b": "new"
+                    },
+                    {
+                      "t": "iface",
+                      "n": "shared.py · 商城访问",
+                      "doc": "http",
+                      "kw": [
+                        "商城 API · 18081",
+                        "GET /orders/"
+                      ],
+                      "b": "old"
+                    },
+                    {
+                      "t": "class",
+                      "n": "LookupOrderStatusAction",
+                      "doc": "orders",
+                      "kw": [
+                        "订单状态"
+                      ],
+                      "b": "new"
+                    },
+                    {
+                      "t": "class",
+                      "n": "RecommendSimilarProductsAction",
+                      "doc": "similar",
+                      "kw": [
+                        "商品标题"
+                      ],
+                      "b": "new"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "domain / knowledge",
+          "children": [
+            {
+              "t": "class",
+              "n": "KnowledgeHandler",
+              "doc": "knowledge",
+              "kw": [
+                "KnowledgeHandler"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "iface",
+              "n": "intents.py · 7 种意图",
+              "doc": "knowledge",
+              "kw": [
+                "匹配知识意图"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "class",
+              "n": "KnowledgeProviderRegistry",
+              "doc": "providers",
+              "kw": [
+                "知识源"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "iface",
+              "n": "providers.py",
+              "doc": "providers",
+              "kw": [
+                "知识源"
+              ],
+              "b": "new",
+              "children": [
+                {
+                  "t": "class",
+                  "n": "ProductAPIProvider",
+                  "doc": "providers",
+                  "kw": [
+                    "知识源"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "class",
+                  "n": "OrderAPIProvider",
+                  "doc": "providers",
+                  "kw": [
+                    "知识源"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "class",
+                  "n": "FAQProvider",
+                  "doc": "providers",
+                  "kw": [
+                    "FAQ"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "class",
+                  "n": "RAGProvider",
+                  "doc": "providers",
+                  "kw": [
+                    "RAG"
+                  ],
+                  "b": "new"
+                }
+              ]
+            },
+            {
+              "t": "class",
+              "n": "KnowledgeResponder",
+              "doc": "answer",
+              "kw": [
+                "KnowledgeResponder"
+              ],
+              "b": "new"
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "domain / chitchat",
+          "children": [
+            {
+              "t": "class",
+              "n": "ChitchatHandler",
+              "doc": "chitchat",
+              "kw": [
+                "ChitchatHandler"
+              ],
+              "b": "new"
+            },
+            {
+              "t": "class",
+              "n": "ChitchatResponder",
+              "doc": "chitchat",
+              "kw": [
+                "ChitchatResponder"
+              ],
+              "b": "new"
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "domain / clarify",
+          "children": [
+            {
+              "t": "class",
+              "n": "ClarifyResponder",
+              "doc": "clarify",
+              "kw": [
+                "ClarifyResponder",
+                "AttributeError"
+              ],
+              "b": "new"
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "prompts",
+          "children": [
+            {
+              "t": "class",
+              "n": "HistoryBuilder",
+              "doc": "prompts",
+              "kw": [
+                "HistoryBuilder"
+              ],
+              "b": "old"
+            },
+            {
+              "t": "iface",
+              "n": "loader.py · load_prompt",
+              "doc": "prompts",
+              "kw": [
+                "Jinja2 提示词"
+              ],
+              "b": "old"
+            },
+            {
+              "t": "pkg",
+              "n": "jinja2",
+              "children": [
+                {
+                  "t": "iface",
+                  "n": "turn_plan.jinja2",
+                  "doc": "plan",
+                  "kw": [
+                    "TurnPlanner"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "iface",
+                  "n": "knowledge_respond.jinja2",
+                  "doc": "answer",
+                  "kw": [
+                    "KnowledgeResponder"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "iface",
+                  "n": "chitchat_respond.jinja2",
+                  "doc": "chitchat",
+                  "kw": [
+                    "ChitchatResponder"
+                  ],
+                  "b": "new"
+                },
+                {
+                  "t": "iface",
+                  "n": "clarify_respond.jinja2",
+                  "doc": "clarify",
+                  "kw": [
+                    "ClarifyResponder"
+                  ],
+                  "b": "new"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "infrastructure",
+          "children": [
+            {
+              "t": "pkg",
+              "n": "repositories",
+              "children": [
+                {
+                  "t": "class",
+                  "n": "DialogueStateRepository",
+                  "doc": "repo",
+                  "kw": [
+                    "状态仓储"
+                  ],
+                  "b": "old",
+                  "children": [
+                    {
+                      "t": "method",
+                      "n": "load_state() · 读取状态",
+                      "doc": "repo",
+                      "kw": [
+                        "load_state",
+                        "读取状态"
+                      ]
+                    },
+                    {
+                      "t": "method",
+                      "n": "save_state() · 保存快照",
+                      "doc": "repo",
+                      "kw": [
+                        "save_state",
+                        "读取与保存快照"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "pkg",
+              "n": "db",
+              "children": [
+                {
+                  "t": "iface",
+                  "n": "database.py · 异步会话",
+                  "doc": "db",
+                  "kw": [
+                    "MySQL"
+                  ],
+                  "b": "old"
+                },
+                {
+                  "t": "class",
+                  "n": "DialogueStateRecord",
+                  "doc": "db",
+                  "kw": [
+                    "dialogue_states"
+                  ],
+                  "b": "old"
+                }
+              ]
+            },
+            {
+              "t": "iface",
+              "n": "http_client.py",
+              "doc": "http",
+              "kw": [
+                "商城 API · 18081",
+                "GET /orders/"
+              ],
+              "b": "old"
+            },
+            {
+              "t": "iface",
+              "n": "llm.py · init_chat_model",
+              "doc": "llm",
+              "kw": [
+                "语言模型"
+              ],
+              "b": "old"
+            }
+          ]
+        },
+        {
+          "t": "pkg",
+          "n": "conf",
+          "children": [
+            {
+              "t": "class",
+              "n": "Settings",
+              "doc": "config",
+              "kw": [
+                "Settings"
+              ],
+              "b": "old"
+            }
+          ]
+        },
+        {
+          "t": "iface",
+          "n": "app.py · lifespan",
+          "doc": "build",
+          "kw": [
+            "FastAPI lifespan"
+          ],
+          "b": "mod"
+        }
+      ]
+    },
+    {
+      "t": "module",
+      "n": "flow_config",
+      "children": [
+        {
+          "t": "iface",
+          "n": "user_flows.yml",
+          "doc": "userflows",
+          "kw": [
+            "user_flows.yml",
+            "logistics_tracking"
+          ],
+          "b": "old",
+          "children": [
+            {
+              "t": "method",
+              "n": "order_status_query · 订单状态",
+              "doc": "orders",
+              "kw": [
+                "订单状态"
+              ]
+            },
+            {
+              "t": "method",
+              "n": "logistics_tracking · 物流",
+              "doc": "logistics",
+              "kw": [
+                "logistics_tracking",
+                "LookupLogisticsAction"
+              ]
+            },
+            {
+              "t": "method",
+              "n": "refund_request · 退款申请",
+              "doc": "userflows",
+              "kw": [
+                "user_flows.yml"
+              ]
+            },
+            {
+              "t": "method",
+              "n": "similar_product_recommendation",
+              "doc": "similar",
+              "kw": [
+                "商品标题"
+              ]
+            },
+            {
+              "t": "method",
+              "n": "human_handoff · 人工客服",
+              "doc": "userflows",
+              "kw": [
+                "user_flows.yml"
+              ]
+            },
+            {
+              "t": "method",
+              "n": "onboarding · 欢迎引导",
+              "doc": "userflows",
+              "kw": [
+                "user_flows.yml"
+              ]
+            }
+          ]
+        },
+        {
+          "t": "iface",
+          "n": "system_flows.yml",
+          "doc": "sysflows",
+          "kw": [
+            "system_flows.yml",
+            "system_collect_information"
+          ],
+          "b": "old",
+          "children": [
+            {
+              "t": "method",
+              "n": "system_collect_information",
+              "doc": "sysflows",
+              "kw": [
+                "system_collect_information"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "iface",
+      "n": "main.py · 启动客服",
+      "doc": "start",
+      "kw": [
+        "Uvicorn"
+      ],
+      "b": "mod"
+    },
+    {
+      "t": "iface",
+      "n": "pyproject.toml · Python 依赖",
+      "doc": "start",
+      "kw": [
+        "Uvicorn"
+      ],
+      "b": "mod"
+    },
+    {
+      "t": "iface",
+      "n": ".env.example · 示例配置",
+      "doc": "config",
+      "kw": [
+        "Settings"
+      ],
+      "b": "old"
+    },
+    {
+      "t": "module",
+      "n": "关联项目与服务",
+      "children": [
+        {
+          "t": "iface",
+          "n": "customer-service-frontend",
+          "doc": "frontend",
+          "kw": [
+            "客服前端"
+          ],
+          "b": "old"
+        },
+        {
+          "t": "iface",
+          "n": "ecommerce-service-backend",
+          "doc": "http",
+          "kw": [
+            "商城 API",
+            "GET /orders/"
+          ],
+          "b": "old"
+        },
+        {
+          "t": "iface",
+          "n": "docker / mysql / initdb",
+          "doc": "db",
+          "kw": [
+            "MySQL"
+          ],
+          "b": "old"
+        }
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "id": "entry",
+      "b": "调整",
+      "t": "聊天入口与历史查询",
+      "f": "shop_agent/api/v1/chat_router.py · L14 · chat",
+      "body": "<ul><li><code>POST /api/chat</code> 接收一条消息，调用 <code>DialogueService.process_message()</code> 处理本轮对话。</li><li><code>chat()</code> 在路由内完成请求与响应转换，两端的数据结构定义在同目录的 <code>schemas.py</code>。</li><li><code>GET /api/chat/history</code> 回传查询参数 <code>sender_id</code>，当前消息列表固定为“你好”和“我不好”两条演示记录。</li></ul>"
+    },
+    {
+      "id": "service",
+      "b": "调整",
+      "t": "一轮对话的读写顺序",
+      "f": "shop_agent/application/dialogue_service.py · L18 · DialogueService.process_message",
+      "body": "<ul><li><b>读取</b>时，以 <code>UserMessage.sender_id</code> 为键取回该用户的对话状态。</li><li><b>处理</b>时，<code>DialogueEngine.process_message()</code> 接收状态和本轮消息，更新同一个状态对象并生成回复。</li><li><b>保存</b>时，服务等待 <code>save_state(state)</code> 完成，再把 <code>ProcessResult</code> 交还路由。</li><li>用户补发订单卡片时，沿用同一个 <code>sender_id</code> 就能取回上一轮等待填槽的任务。</li></ul>"
+    },
+    {
+      "id": "engine",
+      "b": "新增",
+      "t": "一条消息如何走完一轮对话",
+      "f": "shop_agent/domain/dialogue/engine.py · L40 · DialogueEngine.process_message",
+      "body": "<ul><li>引擎先准备会话，再用 <code>begin_turn</code> 记录本轮用户消息。</li><li><b>文本</b>先生成计划并校验，<b>对象卡片</b>先更新焦点，再尝试填写当前任务需要的信息。</li><li>转入知识问答或闲聊前，引擎会把正在办理的业务移入 <code>paused_tasks</code>。</li><li>收到全部回复后，<code>commit_pending_turn</code> 把本轮写入会话，引擎再向应用层返回 <code>ProcessResult</code>。</li></ul>"
+    },
+    {
+      "id": "state",
+      "b": "新增",
+      "t": "会话如何记住任务进度",
+      "f": "shop_agent/domain/dialogue/state.py · L86 · DialogueState",
+      "body": "<ul><li>每个 <code>sender_id</code> 对应一份状态，包含会话列表、任务进度和当前聚焦的商品或订单。</li><li><code>current_task()</code> 优先返回系统任务。系统收集订单号时，业务任务仍保留在原步骤。</li><li><code>interrupt_active_task</code> 把业务任务移入挂起列表，<code>resume_task</code> 按流程 ID 取回任务。</li><li>距离上次活动<b>超过一小时</b>后再收到消息，引擎会开启新会话，清空任务和焦点，保留旧会话记录。</li></ul>"
+    },
+    {
+      "id": "plan",
+      "b": "新增",
+      "t": "从用户文本生成本轮计划",
+      "f": "shop_agent/domain/plan/turn_planner.py · L18 · TurnPlanner.predict",
+      "body": "<ul><li>规划器把当前消息和会话历史分开传入，同时附上<b>正在执行的任务、挂起任务和焦点对象</b>。</li><li>模型能看到流程说明、槽位与知识意图。构建流程清单时会剔除 <code>steps</code>，执行细节留给流程引擎。</li><li><code>turn_plan.jinja2</code> 描述任务、知识和闲聊三条轨道，模型可以为复合请求选中多条。</li><li><code>JsonOutputParser</code> 解析模型输出，<code>TurnPlan.from_dict</code> 再将任务指令转换成命令对象。</li></ul>"
+    },
+    {
+      "id": "validate",
+      "b": "新增",
+      "t": "每轮只执行一条轨道",
+      "f": "shop_agent/domain/plan/validator.py · L7 · TurnPlanValidator.validate",
+      "body": "<ul><li>校验器统计计划中非空的轨道。<b>未选中或同时选中多条</b>时，引擎会请求用户澄清。</li><li>任务轨道要求 <code>commands</code> 至少包含一条命令，闲聊轨道选中后即可通过。</li><li>知识轨道允许<b>多个意图</b>。每个有对象要求的意图都要与当前焦点类型一致，例如商品咨询需要商品卡片。</li><li>校验器通过 <code>knowledge_intents[intent]</code> 直接查表，模型输出未知意图时会抛出 <code>KeyError</code>。</li></ul>"
+    },
+    {
+      "id": "object",
+      "b": "新增",
+      "t": "用订单卡片补齐订单号",
+      "f": "shop_agent/domain/dialogue/engine.py · L120 · DialogueEngine._handle_object_message",
+      "body": "<ul><li>接收卡片时，引擎先记下 <code>focused_object</code>，随后跳过文本规划，直接查找待填槽位。</li><li>引擎优先读取 <code>CollectSystemContext</code>，其次检查业务流程当前的 <code>CollectSlotStep</code>。</li><li>等待订单号时，订单卡片的 ID 会通过 <code>SetSlotsCommand</code> 填入 <code>order_number</code>。匹配失败则转入澄清。</li><li>代码也支持商品卡片填写 <code>product_id</code>。当前相似推荐流程在入口检查该值，尚未配置商品收集步骤。</li></ul>"
+    },
+    {
+      "id": "task",
+      "b": "新增",
+      "t": "从任务命令到本轮回复",
+      "f": "shop_agent/domain/task/handler.py · L22 · TaskHandler.handle",
+      "body": "<ul><li>文本规划选中<b>任务轨道</b>，或对象消息匹配当前槽位时，对话引擎把命令列表交给这里。</li><li><code>CommandProcessor.run</code> 先按顺序更新任务和槽位，随后 <code>FlowExecutor.run_task</code> 从当前步骤继续。</li><li>一次调用可返回<b>多条消息</b>。例如首次查物流时，助手先确认要办的事，再询问订单号。</li></ul>"
+    },
+    {
+      "id": "collect",
+      "b": "新增",
+      "t": "缺少订单号时如何跨轮等待",
+      "f": "shop_agent/domain/task/flow/executor.py · L62 · FlowExecutor._run_collect_step",
+      "body": "<ul><li><code>CollectSlotStep</code> 先尝试从焦点对象取值。例如，当前选中的订单可提供 <code>order_number</code>。</li><li>缺值时启动 <code>system_collect_information</code>。业务任务仍在原收集步骤，挂起列表保持原状。</li><li>系统流程发问后遇到 <code>action_listen</code>，本轮结束时系统指针已经指向 <code>end</code>。</li><li>下一轮收到匹配的订单对象，<code>SetSlotsCommand</code> 写入订单号。执行器结束收集系统任务，再检查槽位并继续查询。</li></ul>"
+    },
+    {
+      "id": "logistics",
+      "b": "新增",
+      "t": "从订单号查到物流进度",
+      "f": "shop_agent/domain/task/action/custom/lookup_logistics.py · L13 · LookupLogisticsAction.run",
+      "body": "<ul><li>演示库中订单 <code>A20260408002</code> 对应京东物流，运单号为 <code>JD000123456789</code>。</li><li><code>fetch_logistics</code> 从订单号构造请求，向商城发起 <code>GET /orders/{id}/logistics</code>。</li><li>动作写回<b>运单号、物流公司和进度</b>。进度优先采用 <code>status_desc</code>，其次读取 <code>status</code>。</li><li>若请求失败或返回的 <code>data</code> 不是字典，动作写入未知值和稍后重试提示，后续步骤仍会渲染物流模板。</li><li><b>示例核验</b>采用实际引擎与 YAML，模拟首轮规划和商城返回值。两轮之间用 JSON 恢复任务进度。</li></ul>"
+    },
+    {
+      "id": "repo",
+      "b": "复用",
+      "t": "按用户保存完整对话状态",
+      "f": "shop_agent/infrastructure/repositories/dialogue_state.py · L18 · DialogueStateRepository.load_state",
+      "body": "<ul><li><code>load_state()</code> 按 <code>sender_id</code> 查询，首次对话直接创建空的 <code>DialogueState</code>。</li><li>命中记录时，先解析 <code>state_json</code>，再用 <code>DialogueState.from_dict()</code> 恢复任务、焦点对象和会话记录。</li><li><code>save_state()</code> 将 <code>state.to_dict()</code> 序列化为 JSON，插入新记录或替换已有记录的整个状态字段，随后提交。</li><li>新增持久化字段时，需同步检查 <code>to_dict()</code> 和 <code>from_dict()</code> 对旧记录的处理。</li></ul>"
+    },
+    {
+      "id": "dto",
+      "b": "调整",
+      "t": "请求与领域消息的转换",
+      "f": "shop_agent/api/v1/schemas.py · L11 · ChatRequest",
+      "body": "<ul><li><code>ChatRequest</code> 要求提供 <code>sender_id</code>，路由会为缺失或为空的 <code>message_id</code> 生成 UUID。</li><li><code>_build_user_message()</code> 遇到非空 <code>text</code> 就选择文本分支，其余请求进入对象分支。</li><li>订单或商品卡片通过 <code>ChatObject</code> 传入类型和编号，可附带标题及属性。</li><li><code>_build_chat_response()</code> 将 <code>ProcessResult</code> 转成 <code>ChatResponse</code>，保留用户标识、消息编号和本轮全部回复。</li></ul>"
+    },
+    {
+      "id": "deps",
+      "b": "调整",
+      "t": "每次请求如何取得服务",
+      "f": "shop_agent/api/dependencies.py · L33 · get_dialogue_service",
+      "body": "<ul><li>FastAPI 通过 <code>Depends(get_dialogue_service)</code> 向聊天路由注入应用服务。</li><li><code>get_engine()</code> 返回启动时创建的引擎，同一进程内的请求共享它。</li><li><code>get_db()</code> 为每次请求打开独立的 <code>AsyncSession</code>，依赖清理时退出会话上下文。</li><li><code>get_repository()</code> 用该会话构造仓储，再与共享引擎一起交给 <code>DialogueService</code>。</li></ul>"
+    },
+    {
+      "id": "start",
+      "b": "调整",
+      "t": "本地环境与服务启动",
+      "f": "main.py · L6 · main",
+      "body": "<ul><li>图中路径以 <b>customer-service-backend</b> 为起点，依据 2026-12-13 的 <code>master · 65ea383</code> 工作区源码。</li><li>客服后端要求 <b>Python 3.12 或更高版本</b>，使用 uv 解析 <code>pyproject.toml</code> 中的依赖。</li><li>在仓库根目录运行 <code>docker compose up -d mysql</code>，启动 MySQL 8.4。</li><li>按示例配置模型和数据库后，在商城与客服各自的后端目录分别运行 <code>uv run python main.py</code>。</li><li>示例配置中，商城监听 <code>18081</code>，客服监听 <code>18082</code>，客服接口文档位于 <code>http://127.0.0.1:18082/docs</code>。</li></ul>"
+    },
+    {
+      "id": "config",
+      "b": "复用",
+      "t": "七项必填配置与示例差异",
+      "f": "shop_agent/conf/config.py · L8 · Settings",
+      "body": "<ul><li><code>Settings</code> 从环境变量和客服后端根目录的 <code>.env</code> 读取配置，<code>APP_HOST</code> 和 <code>APP_PORT</code> 控制监听地址。</li><li>模型需要 <code>LLM_BASE_URL</code>、<code>LLM_MODEL</code> 和 <code>LLM_API_KEY</code>。</li><li><code>DATABASE_URL</code> 指向客服库，<code>COMMERCE_API_BASE_URL</code> 指向商城服务。</li><li>按这七项填写即可。直接使用 <code>.env.example</code> 时，额外的 REDIS_URL、MILVUS_URI、EMBEDDING_NAME 和 EMBEDDING_DIM 会触发 <code>extra_forbidden</code>。</li></ul>"
+    },
+    {
+      "id": "build",
+      "b": "调整",
+      "t": "应用启动时装配对话引擎",
+      "f": "shop_agent/application/builder.py · L30 · build_dialogue_engine",
+      "body": "<ul><li><code>shop_agent/app.py</code> 的 <code>lifespan</code> 依次初始化 HTTP 客户端、对话引擎和数据库引擎。</li><li><code>build_dialogue_engine()</code> 用 <code>FlowLoader.load_many()</code> 读取 <code>flow_config</code> 下的业务流程和系统流程。</li><li>构造 <code>DialogueEngine</code> 时，装入规划器、校验器、澄清应答器和任务、知识、闲聊三个处理器。</li><li>新增知识源时，在这里把提供者加入 <code>KnowledgeProviderRegistry</code>，再检查意图与提供者的映射。</li></ul>"
+    },
+    {
+      "id": "userflows",
+      "b": "复用",
+      "t": "六条用户流程的业务范围",
+      "f": "flow_config/user_flows.yml · L42 · flows",
+      "body": "<ul><li>文件顶部定义 <b>8 个槽位</b>。欢迎引导用固定文案介绍服务，相似商品推荐根据商品 ID 选择演示路径。</li><li><b>订单状态查询和物流查询</b>都先收集订单号，再调用对应的商城查询动作，最后渲染结果。</li><li><b>退款申请</b>收集订单号和退款原因，随后展示提交提示。当前流程仅配置了模板回复。</li><li><b>人工客服</b>展示转接提示后结束。该流程的动作清单只有 <code>action_response</code>。</li></ul>"
+    },
+    {
+      "id": "sysflows",
+      "b": "复用",
+      "t": "七条系统流程的触发位置",
+      "f": "flow_config/system_flows.yml · L1 · flows",
+      "body": "<ul><li><code>CommandProcessor</code> 在启动、恢复、中断和取消业务任务时，按场景选择对应的通知流程。</li><li><code>FlowExecutor</code> 在缺少槽位时启动 <code>system_collect_information</code>，依次发问和等待输入。</li><li><code>DialogueState.current_task</code> 优先返回系统任务，让通知或追问先于后续业务步骤执行。</li><li><code>system_completed</code> 和 <code>system_cannot_handle</code> 在 YAML 中有定义。当前命令处理器和执行器只主动触发前述五条。</li></ul>"
+    },
+    {
+      "id": "loader",
+      "b": "复用",
+      "t": "将流程配置读成执行步骤",
+      "f": "shop_agent/domain/task/flow/loader.py · L11 · FlowLoader.load_many",
+      "body": "<ul><li>装配引擎时，<code>load_many</code> 依次读取用户和系统 YAML，把流程与槽位合并为 <code>FlowsList</code>。</li><li><code>FlowStep.from_dict</code> 根据类型创建开始、收集、动作或结束步骤。</li><li><code>build_links</code> 把字符串形式的下一步转为固定跳转，把条件列表转为按顺序判断的分支和兜底跳转。</li><li>每条流程的<b>待收集槽位</b>来自它的 <code>collect</code> 步骤，槽位名须在同一份配置中声明。</li></ul>"
+    },
+    {
+      "id": "commands",
+      "b": "新增",
+      "t": "四种命令怎样改变任务",
+      "f": "shop_agent/domain/task/command/processor.py · L9 · CommandProcessor.run",
+      "body": "<ul><li><code>start_flow</code> 创建新任务。若已有任务，先将它放入 <code>paused_tasks</code>，再发出切换提示。</li><li><code>set_slots</code> 把键值合并进当前业务任务，只有存在活动任务时才生效。</li><li><code>resume_flow</code> 按流程 ID 从挂起列表找回任务，沿用原步骤和已收集的槽位。</li><li><code>cancel_flow</code> 清空当前业务任务和系统任务，再启动取消通知流程。</li></ul>"
+    },
+    {
+      "id": "executor",
+      "b": "新增",
+      "t": "沿流程执行到需要用户输入",
+      "f": "shop_agent/domain/task/flow/executor.py · L15 · FlowExecutor.run_task",
+      "body": "<ul><li><code>advance_until_action</code> 反复读取当前任务和步骤。若有系统任务，先处理它。</li><li>动作步骤<b>先推进指针</b>，再创建 <code>ActionCall</code>。执行器遇到 <code>action_listen</code> 就返回本轮消息。</li><li>其余动作交给 <code>ActionRunner</code>，执行器合并返回的槽位和消息，再继续推进。</li><li>到达 <code>end</code> 时清除当前任务。系统任务结束后可继续原业务，全部结束时进入等待。</li></ul>"
+    },
+    {
+      "id": "actions",
+      "b": "新增",
+      "t": "按动作名称查找并执行",
+      "f": "shop_agent/domain/task/action/runner.py · L24 · ActionRunner.run",
+      "body": "<ul><li><code>build_action_runner</code> 注册回复、等待两个内置动作，并在 <code>custom</code> 包中发现三个自定义动作。</li><li><code>ActionRegistry.get</code> 查找 YAML 中指定的动作名称，找不到时抛出 <code>KeyError</code>。</li><li>动作接收对话状态和参数，返回 <code>ActionResult</code>。其中 <code>messages</code> 存回复，<code>slot_updates</code> 存待写入的槽位。</li><li>扩展业务动作时，在 <code>custom</code> 下的模块中定义可无参构造的 <code>Action</code> 子类，让其名称与 YAML 对应。</li></ul>"
+    },
+    {
+      "id": "response",
+      "b": "新增",
+      "t": "回复模板与等待信号",
+      "f": "shop_agent/domain/task/action/builtin/action_response.py · L17 · ActionResponse.run",
+      "body": "<ul><li><code>static</code> 是默认模式。Jinja2 从业务槽位和当前任务上下文取值，直接渲染回复。</li><li><code>rephrase</code> 先渲染模板，再让模型结合历史对话和本轮消息改写。</li><li><code>ActionListen</code> 已在注册表中。流程执行器看到它的动作名就停止本轮，直接返回已积累的消息。</li></ul>"
+    },
+    {
+      "id": "orders",
+      "b": "新增",
+      "t": "查询订单状态并整理摘要",
+      "f": "shop_agent/domain/task/action/custom/lookup_order_status.py · L13 · LookupOrderStatusAction.run",
+      "body": "<ul><li><code>fetch_order</code> 使用业务槽位中的订单号向商城发起 <code>GET /orders/{id}</code>。</li><li><code>order_status</code> 优先取状态描述。<code>_build_order_summary</code> 从订单金额和前两项商品标题拼出摘要。</li><li>查不到有效数据时，<code>order_status</code> 写入“查询失败”，<code>order_summary</code> 保存重试提示。</li><li><code>show_order_status</code> 步骤使用两个槽位生成回复。调整展示文案可定位到用户流程配置。</li></ul>"
+    },
+    {
+      "id": "similar",
+      "b": "新增",
+      "t": "相似商品推荐的演示路径",
+      "f": "shop_agent/domain/task/action/custom/recommend_similar_products.py · L14 · RecommendSimilarProductsAction.run",
+      "body": "<ul><li>流程起点检查 <code>product_id</code>。缺少商品 ID 时，助手提示用户先选择商品。</li><li>有 ID 时调用 <code>fetch_product</code> 获取商品标题。取不到标题时，回复沿用商品 ID。</li><li>当前动作返回一条<b>需求确认消息</b>，提示正式推荐服务待接入。</li></ul>"
+    },
+    {
+      "id": "knowledge",
+      "b": "新增",
+      "t": "从咨询意图找到知识来源",
+      "f": "shop_agent/domain/knowledge/handler.py · L17 · KnowledgeHandler.handle",
+      "body": "<ul><li><code>intents.py</code> 定义了七个意图，覆盖商品、订单、退款、退货、配送、平台规则和通用电商信息。</li><li><code>product_info</code> 需要聚焦商品，<code>order_info</code> 需要聚焦订单。其余五个意图可以直接咨询。</li><li>处理器对来源 ID 去重，再通过 <code>KnowledgeProviderRegistry</code> 逐个取出来源并调用 <code>retrieve</code>。</li><li>各来源返回的 <code>KnowledgeChunk</code> 会汇总后交给 <code>KnowledgeResponder</code>，一次生成完整答复。</li></ul>"
+    },
+    {
+      "id": "providers",
+      "b": "新增",
+      "t": "四种知识来源各自提供什么",
+      "f": "shop_agent/domain/knowledge/providers.py · L21 · KnowledgeProvider.retrieve",
+      "body": "<ul><li><code>ProductAPIProvider</code> 用焦点商品 ID 请求商城商品详情，并将结果转为知识片段。</li><li><code>OrderAPIProvider</code> 用订单号并发查询订单和物流，再把两份数据合成一个片段。</li><li><code>FAQProvider</code> 固定返回“未检索到相关问题”，<code>RAGProvider</code> 固定返回“未检索到相关信息”。</li><li>接入新来源时，在 <code>application/builder.py</code> 注册提供者，再到 <code>knowledge/intents.py</code> 关联对应意图。</li></ul>"
+    },
+    {
+      "id": "answer",
+      "b": "新增",
+      "t": "把知识片段组织成答复",
+      "f": "shop_agent/domain/knowledge/responder.py · L13 · KnowledgeResponder.respond",
+      "body": "<ul><li>应答器把所有片段的 <code>content</code> 用空行分隔，并带上当前问题与本次会话历史。</li><li><code>knowledge_respond.jinja2</code> 要求模型依据已知信息回答，资料不足时请用户补充细节。</li><li><code>StrOutputParser</code> 读取模型生成的文本，应答器将其封装为一条 <code>BotMessage</code>。</li></ul>"
+    },
+    {
+      "id": "chitchat",
+      "b": "新增",
+      "t": "闲聊时如何使用上下文",
+      "f": "shop_agent/domain/chitchat/handler.py · L15 · ChitchatHandler.handle",
+      "body": "<ul><li>用户打招呼或询问助手身份时，规划器可以选择 <code>chitchat</code> 轨道。</li><li>处理器从 <code>pending_turn</code> 取出当前问题，把问题和已提交的会话历史交给 <code>ChitchatResponder</code>。</li><li><code>chitchat_respond.jinja2</code> 规定问候方式和助手称呼，并要求用户明确提出电商诉求后再切回业务。</li></ul>"
+    },
+    {
+      "id": "clarify",
+      "b": "新增",
+      "t": "按澄清原因向用户追问",
+      "f": "shop_agent/domain/clarify/responder.py · L16 · ClarifyResponder.respond",
+      "body": "<ul><li><code>ClarifyReason</code> 覆盖五种计划校验失败原因，以及收到卡片后仍需确认用户意图的情况。</li><li><code>build_clarify_message</code> 选择追问内容。例如单独收到订单卡片时，询问要查状态、查物流还是申请退款。</li><li><code>clarify_respond.jinja2</code> 要求模型沿用原意，将提示改写成自然的一句话。</li><li><b>空焦点是当前的异常路径。</b> 第 25 行直接调用 <code>state.focused_object.to_dict()</code>，焦点为 <code>None</code> 时会抛出 <code>AttributeError</code>。</li></ul>"
+    },
+    {
+      "id": "prompts",
+      "b": "复用",
+      "t": "历史消息怎样进入提示词",
+      "f": "shop_agent/prompts/history_builder.py · L8 · HistoryBuilder.build",
+      "body": "<ul><li><code>HistoryBuilder</code> 按轮次排列当前会话的历史消息，先写用户输入，再逐条写客服回复。</li><li>文本会去除首尾空白，<b>订单和商品卡片</b>则展开成包含 ID、标题和属性的描述。</li><li><code>loader.py</code> 中的 <code>load_prompt</code> 按名称读取 <code>prompts/jinja2</code> 目录下的模板。</li><li><code>turn_plan</code> 约定计划 JSON。<code>knowledge_respond</code>、<code>clarify_respond</code> 和 <code>chitchat_respond</code> 分别控制问答、澄清和闲聊措辞。</li></ul>"
+    },
+    {
+      "id": "llm",
+      "b": "复用",
+      "t": "规划和回复共用语言模型",
+      "f": "shop_agent/infrastructure/llm.py · L5 · init_chat_model",
+      "body": "<ul><li>LangChain 通过 OpenAI 兼容接口创建共享模型，<code>temperature</code> 设为 0，示例模型为 <code>qwen-plus</code>。</li><li><code>TurnPlanner</code> 使用 <code>JsonOutputParser</code> 解析结果，再由 <code>TurnPlan.from_dict()</code> 构造计划。</li><li>知识、闲聊和澄清应答器各自加载提示词，通过 <code>ainvoke()</code> 异步生成文本回复。</li><li>任务中的 <code>ActionResponse</code> 也能调用模型。调整回复时可从对应的流程配置和提示词入手。</li></ul>"
+    },
+    {
+      "id": "http",
+      "b": "复用",
+      "t": "共享客户端查询商城数据",
+      "f": "shop_agent/infrastructure/http_client.py · L8 · init_http_client",
+      "body": "<ul><li>应用启动时创建共享的 <code>httpx.AsyncClient</code>，关闭时调用 <code>close_http_client()</code> 释放连接。</li><li>任务动作通过 <code>custom/shared.py</code> 请求商城。查订单状态读取 <code>/orders/{order_id}</code>，查物流在该路径后追加 <code>/logistics</code>。</li><li>知识问答中的 <code>OrderAPIProvider</code> 并发请求订单与物流，<code>ProductAPIProvider</code> 查询 <code>/products/{product_id}</code>。</li><li>任务的查询函数在请求异常时返回 <code>None</code>，订单和物流动作据此写入查询失败时的回复内容。</li></ul>"
+    },
+    {
+      "id": "db",
+      "b": "测试",
+      "t": "客服状态表与数据库初始化",
+      "f": "shop_agent/infrastructure/db/models/dialogue_state.py · L7 · DialogueStateRecord",
+      "body": "<ul><li><code>DialogueStateRecord</code> 映射到 <code>customer_service.dialogue_states</code>，每位用户占一行。</li><li>主键 <code>sender_id</code> 为 VARCHAR(255)，<code>state_json</code> 用 TEXT 保存完整快照。</li><li>MySQL 首次初始化空数据卷时，依次执行 <code>docker/mysql/initdb</code> 下的两份 SQL，建立客服表并写入商城演示数据。</li><li>客服启动时，<code>database.py</code> 中的 <code>init_db_engine()</code> 创建异步引擎和会话工厂，建表逻辑位于初始化 SQL。</li></ul>"
+    },
+    {
+      "id": "frontend",
+      "b": "测试",
+      "t": "前端选卡与消息发送",
+      "f": "../customer-service-frontend/src/App.vue · L277 · sendOrder",
+      "body": "<ul><li>开发服务器监听 <code>5173</code>。Vite 把 <code>/api</code> 转发给客服，去掉 <code>/commerce</code> 前缀后把请求转发给商城。</li><li>前端按 <code>sender_id</code> 从商城获取用户的订单和商品列表，供用户选卡。</li><li><code>sendOrder()</code> 和 <code>sendProduct()</code> 将卡片类型、编号、标题与属性放进 <code>object</code>，通过聊天接口发送。</li><li>例如，演示用户 <code>u1001</code> 选择订单 <code>A20260408002</code> 后，客服收到类型为 <code>order</code> 的对象消息。</li></ul>"
+    }
+  ],
+  "tour": [
+    {
+      "tab": "over",
+      "tree": null,
+      "sl": "全景",
+      "title": "第 1 站 · 从一句「帮我查物流」开始",
+      "text": "用户先发文字，再点选一个订单。跟着这两次请求，看客服如何<b>记住缺少的信息</b>、接着查询并返回结果。"
+    },
+    {
+      "tab": "over",
+      "tree": "chat_router.py",
+      "sl": "接入",
+      "title": "第 2 站 · 谁收到了这条消息？",
+      "text": "前端把用户 <code>u1001</code> 的问题送到 <b>POST /api/chat</b>。路由补齐消息编号，把文字封装成 <code>UserMessage</code>。"
+    },
+    {
+      "tab": "seq",
+      "tree": "load_state()",
+      "sl": "读状态",
+      "title": "第 3 站 · 先找回上次的对话",
+      "text": "应用服务按 <code>sender_id</code> 读取快照。假设用户这次开启新会话，既没有进行中的任务，也没有选中订单。"
+    },
+    {
+      "tab": "flow",
+      "tree": "TurnPlanner",
+      "sl": "规划",
+      "title": "第 4 站 · 模型决定要做什么",
+      "text": "本例中，规划器选择 <code>start_flow</code> 并指定物流查询。校验器要求只选一条轨道，任务计划还需要至少一条命令。"
+    },
+    {
+      "tab": "flow",
+      "tree": "_run_collect_step",
+      "sl": "追问",
+      "title": "第 5 站 · 为什么首轮会有两条回复？",
+      "text": "系统先确认启动物流查询，发现缺少订单号，又问「请告诉我你的订单号」。<b>业务步骤停在收集处</b>，系统发出等待信号，应用服务保存状态。"
+    },
+    {
+      "tab": "seq",
+      "tree": "_object_slot_command()",
+      "sl": "选订单",
+      "title": "第 6 站 · 订单卡片怎样接上上一轮？",
+      "text": "同一用户点选 <code>A20260408002</code>。引擎恢复上一轮状态，用卡片 ID 直接填写 <code>order_number</code>，跳过文本规划。"
+    },
+    {
+      "tab": "flow",
+      "tree": "LookupLogisticsAction",
+      "sl": "查物流",
+      "title": "第 7 站 · 把商城数据写入任务",
+      "text": "收集流程结束，业务流程继续。查询动作向商城获取<b>物流公司、运单号和进度</b>，查询失败时用提示文本填充结果。"
+    },
+    {
+      "tab": "seq",
+      "tree": "save_state()",
+      "sl": "保存",
+      "title": "第 8 站 · 用户何时收到结果？",
+      "text": "模板把物流信息组织成回复。引擎把本轮写入会话，应用服务保存快照后，路由才返回 <code>ChatResponse</code>。"
+    },
+    {
+      "tab": "over",
+      "tree": null,
+      "sl": "定位",
+      "title": "第 9 站 · 回到全景图，按问题找代码",
+      "text": "要看物流步骤，搜索 <b>logistics_tracking</b>。要看直接咨询订单信息的路径，搜索 <b>OrderAPIProvider</b>，它会同时查询订单和物流。"
+    }
+  ]
+}
