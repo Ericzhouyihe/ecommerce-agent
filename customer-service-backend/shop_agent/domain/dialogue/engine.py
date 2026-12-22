@@ -96,10 +96,7 @@ class DialogueEngine:
     def _begin_turn(state: DialogueState, message: UserMessage) -> None:
         state.begin_turn(message)
 
-    async def _handle_text_message(
-        self,
-        state: DialogueState,
-    ) -> list[BotMessage]:
+    async def _handle_text_message(self, state: DialogueState) -> list[BotMessage]:
         # 预测本轮计划（任务 / 知识 / 闲聊）
         turn_plan = await self.turn_planner.predict(
             state, self.task_handler.flows, self.knowledge_handler.knowledge_intents
@@ -118,16 +115,14 @@ class DialogueEngine:
         # 任务分支：直接执行任务指令
         if turn_plan.task is not None:
             return await self.task_handler.handle(
-                commands=turn_plan.task.commands,
-                state=state,
+                commands=turn_plan.task.commands, state=state
             )
         # 知识分支：先挂起当前用户任务，再回答知识问题
         elif turn_plan.knowledge is not None:
             if state.active_task:
                 state.interrupt_active_task()
             return await self.knowledge_handler.handle(
-                state=state,
-                intents=turn_plan.knowledge.intents,
+                state=state, intents=turn_plan.knowledge.intents
             )
 
         # 兜底为闲聊：同样先挂起当前用户任务
@@ -136,9 +131,7 @@ class DialogueEngine:
         return await self.chitchat_handler.handle(state=state)
 
     async def _handle_object_message(
-        self,
-        message: UserMessage,
-        state: DialogueState,
+        self, message: UserMessage, state: DialogueState
     ) -> list[BotMessage]:
         """处理对象消息（用户发送的订单/商品卡片）。
 
@@ -146,9 +139,7 @@ class DialogueEngine:
         否则返回澄清追问，引导用户说明想办理的业务。
         """
         command = self._object_slot_command(
-            message=message,
-            state=state,
-            flows=self.task_handler.flows,
+            message=message, state=state, flows=self.task_handler.flows
         )
         # 对象无法匹配当前收集的槽位，提示用户补充意图
         if command is None:
@@ -161,10 +152,7 @@ class DialogueEngine:
         return await self.task_handler.handle(commands=[command], state=state)
 
     def _object_slot_command(
-        self,
-        message: UserMessage,
-        state: DialogueState,
-        flows: FlowsList,
+        self, message: UserMessage, state: DialogueState, flows: FlowsList
     ) -> Command | None:
         """将对象消息映射为槽位填充指令。
 
@@ -181,22 +169,19 @@ class DialogueEngine:
         # 订单卡片填充 order_number 槽位
         if object_type == "order" and collect_slot_name == "order_number":
             return SetSlotsCommand(
-                command="set_slots",
-                slots={"order_number": message_object.id},
+                command="set_slots", slots={"order_number": message_object.id}
             )
         # 商品卡片填充 product_id 槽位
         if object_type == "product" and collect_slot_name == "product_id":
             return SetSlotsCommand(
-                command="set_slots",
-                slots={"product_id": message_object.id},
+                command="set_slots", slots={"product_id": message_object.id}
             )
 
         return None
 
     @staticmethod
     def _current_collect_slot_name(
-        state: DialogueState,
-        flows: FlowsList,
+        state: DialogueState, flows: FlowsList
     ) -> str | None:
         """返回当前正在收集的槽位名，没有则返回 None。
 
