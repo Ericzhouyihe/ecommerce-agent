@@ -9,6 +9,13 @@ from shop_agent.domain.task.contexts import SystemContext, TaskContext
 
 @dataclass
 class FocusedObject:
+    """当前对话焦点对象（如用户发送的订单、商品卡片）。
+
+    用户发送对象类型消息时，由 DialogueEngine 从 MessageObject 转换并写入
+    DialogueState.focused_object，用于后续规划和澄清追问时提供上下文；
+    开启新会话时会重置。
+    """
+
     type: str
     id: str
     title: str | None = None
