@@ -45,16 +45,13 @@ class DialogueEngine:
         self._begin_turn(state, user_message)
 
         if user_message.type is MessageType.TEXT:
-            messages = await self._handle_text_message(
-                state=state,
-            )
+            messages = await self._handle_text_message(state=state)
         else:
             state.set_focused_object(
                 FocusedObject.from_dict(user_message.object.to_dict())
             )
             messages = await self._handle_object_message(
-                message=user_message,
-                state=state,
+                message=user_message, state=state
             )
 
         state.pending_turn.bot_messages.extend(messages)
