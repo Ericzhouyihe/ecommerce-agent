@@ -12,17 +12,24 @@ from shop_agent.infrastructure.db.models.dialogue_state import DialogueStateReco
 
 
 class DialogueStateRepository:
+    """对话状态仓储：负责 DialogueState 在数据库中的读取和保存。
+
+    数据库表 dialogue_state 以 sender_id 为主键，state_json 字段保存
+    序列化后的完整对话状态。
+    """
+
     def __init__(self, session: AsyncSession):
         self.session = session
 
     async def load_state(self, sender_id: str) -> DialogueState:
+        """按 sender_id 加载对话状态，不存在则返回一个全新的空状态。"""
         sql = select(DialogueStateRecord).where(
             DialogueStateRecord.sender_id == sender_id
         )
         result = await self.session.execute(sql)
         state = result.scalar_one_or_none()
         if state:
-            # 将state.state_json 反序列化成一个DialogueState对象
+            # 将数据库中的 state_json 反序列化为 DialogueState 对象
             dialogue_state: DialogueState = DialogueState.from_dict(
                 json.loads(state.state_json)
             )
@@ -31,8 +38,10 @@ class DialogueStateRepository:
             return DialogueState(sender_id=sender_id)
 
     async def save_state(self, state: DialogueState):
-        # 将state序列化为一个json字符串
+        """保存对话状态：按 sender_id 插入或更新（upsert）。"""
+        # 将 state 序列化为 JSON 字符串
         state_json: str = json.dumps(state.to_dict())
+        # 主键冲突时改为更新 state_json 字段
         insert_stmt = insert(DialogueStateRecord).values(
             sender_id=state.sender_id, state_json=state_json
         )
@@ -45,6 +54,7 @@ class DialogueStateRepository:
 
 
 if __name__ == "__main__":
+    # 手动测试：初始化数据库连接，读取并打印指定用户的状态
     init_db_engine()
 
     async def test():
