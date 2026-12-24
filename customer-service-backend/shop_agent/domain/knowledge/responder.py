@@ -10,15 +10,19 @@ from shop_agent.prompts.loader import load_prompt
 
 
 class KnowledgeResponder:
+    """知识问答回复生成器：结合用户问题、对话历史和知识片段调用 LLM 生成回复。"""
+
     async def respond(
             self,
             user_message: UserMessage,
             recent_turns: list[Turn],
             chunks: list[KnowledgeChunk],
     ) -> list[BotMessage]:
+        """根据用户消息、最近对话轮次和检索到的知识片段生成机器人回复。"""
         # 准备提示词上下文
         user_message = HistoryBuilder._render_user_message(user_message)
         history = HistoryBuilder.build(recent_turns)
+        # 将多个知识片段内容拼接为一段文本
         knowledge_content = "\n\n".join([chunk.content for chunk in chunks])
 
         # 构造chain

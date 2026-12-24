@@ -1,0 +1,5 @@
+# Pyrefly 类型检查配置
+# 使用 basic 预设：只报告高置信度的错误（语法、未定义名称等），
+# 不把 Optional 字段直接访问（如 state.pending_turn.user_message）这类
+# 依赖运行时不变量的情况标成错误。
+preset = "basic"
