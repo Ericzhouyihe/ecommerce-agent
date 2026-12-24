@@ -3,12 +3,15 @@ from dataclasses import dataclass, field
 
 @dataclass
 class KnowledgeIntent:
-    id: str
-    description: str
-    provider_ids: list[str] = field(default_factory=list)
-    requires_object: str | None = None
+    """知识意图定义：描述一类知识咨询及其对应的知识来源。"""
+
+    id: str  # 意图唯一标识
+    description: str  # 意图中文描述，供提示词与规划器使用
+    provider_ids: list[str] = field(default_factory=list)  # 关联的知识提供者 ID 列表
+    requires_object: str | None = None  # 需要的焦点对象类型（如 product、order），为空表示无需对象
 
 
+# 内置知识意图表：键为意图 ID，值为对应的意图定义
 KNOWLEDGE_INTENTS: dict[str, KnowledgeIntent] = {
     "product_info": KnowledgeIntent(
         id="product_info",
