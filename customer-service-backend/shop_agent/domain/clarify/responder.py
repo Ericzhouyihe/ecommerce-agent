@@ -12,23 +12,34 @@ from shop_agent.prompts.loader import load_prompt
 
 
 class ClarifyResponder:
+    """澄清应答器：把系统澄清提示交给 LLM 改写为自然的追问回复。
+
+    当本轮计划校验失败，或对象消息无法匹配当前收集的槽位时，由
+    DialogueEngine 调用，引导用户补充意图或提供必要信息。
+    """
 
     async def respond(
             self,
             state: DialogueState,
             reason: ClarifyReason,
     ) -> list[BotMessage]:
+        """根据澄清原因生成回复：先确定建议话术，再交给 LLM 改写。"""
+        # 当前轮次的用户消息
         message = state.pending_turn.user_message
+        # 按澄清原因生成系统建议话术（不改写前的模板文本）
         clarify_message = self.build_clarify_message(reason=reason, state=state)
+        # 组装提示词上下文：用户消息、历史对话、焦点对象
         user_message = HistoryBuilder._render_user_message(message)
         history = HistoryBuilder.build(state.current_session().turns)
         focused_object = json.dumps(state.focused_object.to_dict())
+        # 加载提示词模板并构造改写链路（输出为自然语言字符串）
         prompt_text = load_prompt("clarify_respond")
         prompt = PromptTemplate.from_template(
             prompt_text,
             template_format="jinja2"
         )
         chain = prompt | llm | StrOutputParser()
+        # 调用 LLM 改写澄清话术
         rewritten = await chain.ainvoke(
             {
                 "reason": reason.value,
@@ -45,21 +56,28 @@ class ClarifyResponder:
                               reason: ClarifyReason,
                               state: DialogueState,
                               ) -> str:
+        """按澄清原因返回对应的系统建议话术（LLM 改写前的原始文本）。"""
+        # 同时命中多条路径：引导用户先选择一个方向
         if reason is ClarifyReason.MULTIPLE_TRACKS:
             return "你这次同时提到了多个方向。我们先处理一个，你想先办业务还是先咨询信息呢？"
 
+        # 知识意图需要对象但当前没有焦点对象：提示先发送对象
         if reason is ClarifyReason.MISSING_FOCUSED_OBJECT:
             return "请先发送你想咨询的对象，我再继续帮你看。"
 
+        # 知识路径缺少意图：引导用户说明想咨询哪类信息
         if reason is ClarifyReason.MISSING_KNOWLEDGE_INTENT:
             return "你是想了解商品信息、订单信息，还是售后配送规则呢？"
 
+        # 未命中任何路径：引导用户区分办理业务还是咨询信息
         if reason is ClarifyReason.MISSING_TRACK:
             return "你是想先处理业务问题，还是先咨询信息呢？"
 
+        # 任务路径缺少指令：引导用户说明要办理的业务
         if reason is ClarifyReason.MISSING_TASK_COMMANDS:
             return "你这次是想办理什么业务呢？比如查订单、查物流，或者申请退款。"
 
+        # 收到对象消息但未说明意图：按焦点对象类型给出具体引导
         if reason is ClarifyReason.OBJECT_REQUIRES_INTENT:
             focused_object = state.focused_object
             if focused_object is not None and focused_object.type == "order":
@@ -67,4 +85,5 @@ class ClarifyResponder:
             if focused_object is not None and focused_object.type == "product":
                 return "我已经收到这个商品了。你想了解它的商品信息、发货情况，还是售后相关问题呢？"
 
+        # 兜底话术
         return "我还需要再确认一下你的意思，你可以换个更具体的说法告诉我。"
